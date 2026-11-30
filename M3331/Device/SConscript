@@ -7,11 +7,11 @@ cwd = GetCurrentDir()
 
 # The set of source files associated with this SConscript file.
 src = Split("""
-Nuvoton/m3331/Source/startup_m3331.c
-Nuvoton/m3331/Source/system_m3331.c
+Nuvoton/M3331/Source/startup_m3331.c
+Nuvoton/M3331/Source/system_m3331.c
 """)
 
-path = [cwd + '/Nuvoton/m3331/Include',]
+path = [cwd + '/Nuvoton/M3331/Include',]
 
 group = DefineGroup('Drivers', src, depend = [''], CPPPATH = path)
 

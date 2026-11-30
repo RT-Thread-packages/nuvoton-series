@@ -462,6 +462,46 @@ int32_t FMC_Read_64(uint32_t u32addr, uint32_t *u32data0, uint32_t *u32data1)
     return ret;
 }
 
+int32_t FMC_Read64(uint32_t u32addr, uint64_t *pu64data)
+{
+    int32_t  ret = 0;
+    int32_t i32TimeOutCnt;
+
+    uint32_t *u32data0, *u32data1;
+
+    u32data0 = (uint32_t *)pu64data;
+    u32data1 = (u32data0 + 1);
+
+    g_FMC_i32ErrCode = 0;
+    FMC->ISPCMD = FMC_ISPCMD_READ_64;
+    FMC->ISPADDR = u32addr;
+    FMC->ISPDAT = 0x0UL;
+    FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;
+
+    i32TimeOutCnt = FMC_TIMEOUT_READ;
+    while (FMC->ISPSTS & FMC_ISPSTS_ISPBUSY_Msk)
+    {
+        if (i32TimeOutCnt-- <= 0)
+        {
+            g_FMC_i32ErrCode = -1;
+            ret = -1;
+            break;
+        }
+    }
+
+    if (FMC->ISPSTS & FMC_ISPSTS_ISPFF_Msk)
+    {
+        FMC->ISPSTS |= FMC_ISPSTS_ISPFF_Msk;
+        g_FMC_i32ErrCode = -1;
+        ret = -1;
+    }
+    else
+    {
+        *u32data0 = FMC->MPDAT0;
+        *u32data1 = FMC->MPDAT1;
+    }
+    return ret;
+}
 
 /**
   * @brief    Get the base address of Data Flash if enabled.
@@ -694,6 +734,39 @@ int32_t FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len)
     return retval;
 }
 
+int32_t FMC_Write64(uint32_t u32addr, uint64_t u64data)
+{
+    int32_t  ret = 0;
+    int32_t i32TimeOutCnt;
+    uint32_t u32data0, u32data1;
+    u32data0 = (uint32_t)(u64data & 0xFFFFFFFF);
+    u32data1 = (uint32_t)(u64data >> 32);
+
+    g_FMC_i32ErrCode = 0;
+    FMC->ISPCMD  = FMC_ISPCMD_PROGRAM_64;
+    FMC->ISPADDR = u32addr;
+    FMC->MPDAT0  = u32data0;
+    FMC->MPDAT1  = u32data1;
+    FMC->ISPTRG  = FMC_ISPTRG_ISPGO_Msk;
+
+    i32TimeOutCnt = FMC_TIMEOUT_WRITE;
+    while (FMC->ISPSTS & FMC_ISPSTS_ISPBUSY_Msk)
+    {
+        if (i32TimeOutCnt-- <= 0)
+        {
+            g_FMC_i32ErrCode = -1;
+            ret = -1;
+        }
+    }
+
+    if (FMC->ISPSTS & FMC_ISPSTS_ISPFF_Msk)
+    {
+        FMC->ISPSTS |= FMC_ISPSTS_ISPFF_Msk;
+        g_FMC_i32ErrCode = -1;
+        ret = -1;
+    }
+    return ret;
+}
 
 /**
   * @brief Program a 64-bits data to the specified OTP.
@@ -1045,14 +1118,14 @@ int32_t FMC_WriteConfig(uint32_t u32Config[], uint32_t u32Count)
 /**
   * @brief Run CRC32 checksum calculation and get result.
   * @param[in] u32addr   Starting flash address. It must be a page aligned address.
-  * @param[in] u32count  Byte count of flash to be calculated. It must be multiple of 512 bytes.
+  * @param[in] u32count  Byte count of flash to be calculated. It must be multiple of page size.
   * @return Success or not.
   * @retval   0           Success.
   * @retval   0xFFFFFFFF  Invalid parameter or command failed.
   *
   * @note     Global error code g_FMC_i32ErrCode
   *           -1  Run/Read check sum time-out failed
-  *           -2  u32addr or u32count must be aligned with 512
+  *           -2  u32addr or u32count must be aligned with page size
   */
 uint32_t  FMC_GetChkSum(uint32_t u32addr, uint32_t u32count)
 {
@@ -1061,7 +1134,7 @@ uint32_t  FMC_GetChkSum(uint32_t u32addr, uint32_t u32count)
 
     g_FMC_i32ErrCode = 0;
 
-    if ((u32addr % 512UL) || (u32count % 512UL))
+    if ((u32addr % FMC_FLASH_PAGE_SIZE) || (u32count % FMC_FLASH_PAGE_SIZE))
     {
         g_FMC_i32ErrCode = -2;
         ret = 0xFFFFFFFF;
@@ -1107,7 +1180,7 @@ uint32_t  FMC_GetChkSum(uint32_t u32addr, uint32_t u32count)
 /**
   * @brief Run flash all one verification and get result.
   * @param[in] u32addr   Starting flash address. It must be a page aligned address.
-  * @param[in] u32count  Byte count of flash to be calculated. It must be multiple of 512 bytes.
+  * @param[in] u32count  Byte count of flash to be calculated. It must be multiple of page size.
   * @retval   READ_ALLONE_YES      The contents of verified flash area are 0xFFFFFFFF.
   * @retval   READ_ALLONE_NOT  Some contents of verified flash area are not 0xFFFFFFFF.
   * @retval   READ_ALLONE_CMD_FAIL  Unexpected error occurred.

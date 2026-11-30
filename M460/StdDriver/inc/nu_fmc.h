@@ -174,7 +174,7 @@ __STATIC_INLINE uint32_t FMC_GetVECMAP(void)
   * @brief    Read company ID
   * @param    None
   * @return   The company ID (32-bit). 0xFFFFFFFF means read failed.
-  * @details  The company ID of Nuvoton is fixed to be 0xDA
+  * @details  The company ID of Nuvoton is fixed to be 0x530000DA
   *
   * @note     Global error code g_FMC_i32ErrCode
   *           -1  Read time-out
@@ -188,9 +188,6 @@ __STATIC_INLINE uint32_t FMC_ReadCID(void)
     FMC->ISPCMD = FMC_ISPCMD_READ_CID;           /* Set ISP Command Code */
     FMC->ISPADDR = 0x0u;                         /* Must keep 0x0 when read CID */
     FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;          /* Trigger to start ISP procedure */
-#if ISBEN
-    __ISB();
-#endif                                           /* To make sure ISP/CPU be Synchronized */
     while (FMC->ISPTRG & FMC_ISPTRG_ISPGO_Msk)   /* Waiting for ISP Done */
     {
         if (i32TimeOutCnt-- <= 0)
@@ -221,9 +218,6 @@ __STATIC_INLINE uint32_t FMC_ReadPID(void)
     FMC->ISPCMD = FMC_ISPCMD_READ_DID;          /* Set ISP Command Code */
     FMC->ISPADDR = 0x04u;                       /* Must keep 0x4 when read PID */
     FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;         /* Trigger to start ISP procedure */
-#if ISBEN
-    __ISB();
-#endif                                          /* To make sure ISP/CPU be Synchronized */
     while (FMC->ISPTRG & FMC_ISPTRG_ISPGO_Msk)  /* Waiting for ISP Done */
     {
         if (i32TimeOutCnt-- <= 0)
@@ -255,9 +249,6 @@ __STATIC_INLINE uint32_t FMC_ReadUID(uint8_t u8Index)
     FMC->ISPADDR = ((uint32_t)u8Index << 2u);
     FMC->ISPDAT = 0u;
     FMC->ISPTRG = 0x1u;
-#if ISBEN
-    __ISB();
-#endif
     while (FMC->ISPTRG & FMC_ISPTRG_ISPGO_Msk)  /* Waiting for ISP Done */
     {
         if (i32TimeOutCnt-- <= 0)
@@ -288,9 +279,6 @@ __STATIC_INLINE uint32_t FMC_ReadUCID(uint32_t u32Index)
     FMC->ISPCMD = FMC_ISPCMD_READ_UID;            /* Set ISP Command Code */
     FMC->ISPADDR = (0x04u * u32Index) + 0x10u;    /* The UCID is at offset 0x10 with word alignment. */
     FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;           /* Trigger to start ISP procedure */
-#if ISBEN
-    __ISB();
-#endif                                            /* To make sure ISP/CPU be Synchronized */
     while (FMC->ISPTRG & FMC_ISPTRG_ISPGO_Msk)    /* Waiting for ISP Done */
     {
         if (i32TimeOutCnt-- <= 0)
@@ -325,9 +313,6 @@ __STATIC_INLINE int32_t FMC_SetVectorPageAddr(uint32_t u32PageAddr)
     FMC->ISPCMD = FMC_ISPCMD_VECMAP;  /* Set ISP Command Code */
     FMC->ISPADDR = u32PageAddr;       /* The address of specified page which will be map to address 0x0. It must be page alignment. */
     FMC->ISPTRG = 0x1u;               /* Trigger to start ISP procedure */
-#if ISBEN
-    __ISB();
-#endif                                /* To make sure ISP/CPU be Synchronized */
     while (FMC->ISPTRG)               /* Waiting for ISP Done */
     {
         if (i32TimeOutCnt-- <= 0)
@@ -340,35 +325,55 @@ __STATIC_INLINE int32_t FMC_SetVectorPageAddr(uint32_t u32PageAddr)
     return 0;
 }
 
+/**
+  * @brief      Read Built-in Band-Gap conversion value
+  * @param[in]  None
+  * @return     Built-in Band-Gap conversion value
+  * @details    This function is used to read Band-Gap conversion value.
+  */
+__STATIC_INLINE uint32_t FMC_ReadBandGap(void)
+{
+    FMC->ISPCMD = FMC_ISPCMD_READ_UID;      /* Set ISP Command Code */
+    FMC->ISPADDR = 0x70u;                   /* Must keep 0x70 when read Band-Gap */
+    FMC->ISPTRG = FMC_ISPTRG_ISPGO_Msk;     /* Trigger to start ISP procedure */
+#if ISBEN
+    __ISB();
+#endif                                              /* To make sure ISP/CPU be Synchronized */
+    while (FMC->ISPTRG & FMC_ISPTRG_ISPGO_Msk) {}   /* Waiting for ISP Done */
+
+    return FMC->ISPDAT & 0xFFF;
+}
 
 /*---------------------------------------------------------------------------------------------------------*/
 /*  Functions                                                                                              */
 /*---------------------------------------------------------------------------------------------------------*/
 
-extern void     FMC_Close(void);
-extern int32_t  FMC_ConfigXOM(uint32_t xom_num, uint32_t xom_base, uint8_t xom_page);
-extern int32_t  FMC_Erase(uint32_t u32PageAddr);
-extern int32_t  FMC_Erase_Bank(uint32_t u32BankAddr);
-extern int32_t  FMC_EraseXOM(uint32_t xom_num);
-extern int32_t  FMC_GetXOMState(uint32_t xom_num);
-extern int32_t  FMC_GetBootSource(void);
-extern void     FMC_Open(void);
-extern uint32_t FMC_Read(uint32_t u32Addr);
-extern int32_t  FMC_Read_64(uint32_t u32addr, uint32_t *u32data0, uint32_t *u32data1);
-extern uint32_t FMC_ReadDataFlashBaseAddr(void);
-extern void     FMC_SetBootSource(int32_t i32BootSrc);
-extern int32_t  FMC_Write(uint32_t u32Addr, uint32_t u32Data);
-extern int32_t  FMC_Write8Bytes(uint32_t u32addr, uint32_t u32data0, uint32_t u32data1);
-extern int32_t  FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len);
-extern int32_t  FMC_WriteOTP(uint32_t otp_num, uint32_t low_word, uint32_t high_word);
-extern int32_t  FMC_ReadOTP(uint32_t otp_num, uint32_t *low_word, uint32_t *high_word);
-extern int32_t  FMC_LockOTP(uint32_t otp_num);
-extern int32_t  FMC_IsOTPLocked(uint32_t otp_num);
-extern int32_t  FMC_ReadConfig(uint32_t u32Config[], uint32_t u32Count);
-extern int32_t  FMC_WriteConfig(uint32_t u32Config[], uint32_t u32Count);
-extern uint32_t FMC_GetChkSum(uint32_t u32addr, uint32_t u32count);
-extern uint32_t FMC_CheckAllOne(uint32_t u32addr, uint32_t u32count);
-extern int32_t  FMC_RemapBank(uint32_t u32Bank);
+void     FMC_Close(void);
+int32_t  FMC_ConfigXOM(uint32_t xom_num, uint32_t xom_base, uint8_t xom_page);
+int32_t  FMC_Erase(uint32_t u32PageAddr);
+int32_t  FMC_Erase_Bank(uint32_t u32BankAddr);
+int32_t  FMC_EraseXOM(uint32_t xom_num);
+int32_t  FMC_GetXOMState(uint32_t xom_num);
+int32_t  FMC_GetBootSource(void);
+void     FMC_Open(void);
+uint32_t FMC_Read(uint32_t u32Addr);
+int32_t  FMC_Read_64(uint32_t u32addr, uint32_t *u32data0, uint32_t *u32data1);
+uint32_t FMC_ReadDataFlashBaseAddr(void);
+void     FMC_SetBootSource(int32_t i32BootSrc);
+int32_t  FMC_Write(uint32_t u32Addr, uint32_t u32Data);
+int32_t  FMC_Write8Bytes(uint32_t u32addr, uint32_t u32data0, uint32_t u32data1);
+int32_t  FMC_WriteMultiple(uint32_t u32Addr, uint32_t pu32Buf[], uint32_t u32Len);
+int32_t  FMC_WriteOTP(uint32_t otp_num, uint32_t low_word, uint32_t high_word);
+int32_t  FMC_ReadOTP(uint32_t otp_num, uint32_t *low_word, uint32_t *high_word);
+int32_t  FMC_LockOTP(uint32_t otp_num);
+int32_t  FMC_IsOTPLocked(uint32_t otp_num);
+int32_t  FMC_ReadConfig(uint32_t u32Config[], uint32_t u32Count);
+int32_t  FMC_WriteConfig(uint32_t u32Config[], uint32_t u32Count);
+uint32_t FMC_GetChkSum(uint32_t u32addr, uint32_t u32count);
+uint32_t FMC_CheckAllOne(uint32_t u32addr, uint32_t u32count);
+int32_t  FMC_RemapBank(uint32_t u32Bank);
+int32_t FMC_Read64(uint32_t u32addr, uint64_t *pu64data);
+int32_t FMC_Write64(uint32_t u32addr, uint64_t u64data);
 
 
 /*@}*/ /* end of group FMC_EXPORTED_FUNCTIONS */

@@ -1,0 +1,17 @@
+# Python bytecode / caches
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+
+# Build artifacts
+*.o
+*.d
+*.a
+.sconsign.dblite
+
+# OS / Editor temp files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

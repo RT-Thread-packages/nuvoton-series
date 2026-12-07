@@ -16,7 +16,6 @@
   @{
 */
 
-
 /** @addtogroup PDMA_EXPORTED_FUNCTIONS PDMA Exported Functions
   @{
 */
@@ -84,7 +83,7 @@ void PDMA_SetTransferCnt(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32Width, uint32
 
 /**
  * @brief       Set PDMA Stride Mode
-  *
+ *
  * @param[in]   pdma            The pointer of the specified PDMA module
  * @param[in]   u32Ch           The selected channel
  * @param[in]   u32DestLen      Destination stride count
@@ -98,8 +97,8 @@ void PDMA_SetTransferCnt(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32Width, uint32
 void PDMA_SetStride(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32DestLen, uint32_t u32SrcLen, uint32_t u32TransCount)
 {
     pdma->DSCT[u32Ch].CTL |= PDMA_DSCT_CTL_STRIDEEN_Msk;
-    pdma->STRIDE[u32Ch].ASOCR = (u32DestLen << 16) | u32SrcLen;
-    pdma->STRIDE[u32Ch].STCR = u32TransCount;
+    pdma->STRIDE[u32Ch].ASOCR = ((u32DestLen - 1) << 16) | (u32SrcLen - 1);
+    pdma->STRIDE[u32Ch].STCR = u32TransCount - 1;
 }
 
 /**
@@ -195,8 +194,8 @@ void PDMA_SetTransferMode(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32Peripheral, 
 
         if (u32ScatterEn)
         {
+            pdma->DSCT[u32Ch].NEXT = u32DescAddr;
             pdma->DSCT[u32Ch].CTL = (pdma->DSCT[u32Ch].CTL & ~PDMA_DSCT_CTL_OPMODE_Msk) | PDMA_OP_SCATTER;
-            pdma->DSCT[u32Ch].NEXT = u32DescAddr - (pdma->SCATBA);
         }
         else
         {
@@ -205,6 +204,7 @@ void PDMA_SetTransferMode(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32Peripheral, 
     }
     else {}
 }
+
 /**
  * @brief       Set PDMA Burst Type and Size
  *
@@ -339,20 +339,20 @@ void PDMA_Trigger(PDMA_T *pdma, uint32_t u32Ch)
  */
 void PDMA_EnableInt(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32Mask)
 {
-    switch (u32Mask)
-    {
-    case PDMA_INT_TRANS_DONE:
-        pdma->INTEN |= (1ul << u32Ch);
-        break;
-    case PDMA_INT_TEMPTY:
-        pdma->DSCT[u32Ch].CTL &= ~PDMA_DSCT_CTL_TBINTDIS_Msk;
-        break;
-    case PDMA_INT_TIMEOUT:
-        pdma->TOUTIEN |= (1ul << u32Ch);
-        break;
 
-    default:
-        break;
+    if (u32Mask & PDMA_INT_TRANS_DONE)
+    {
+        pdma->INTEN |= (1ul << u32Ch);
+    }
+
+    if (u32Mask &  PDMA_INT_TEMPTY)
+    {
+        pdma->DSCT[u32Ch].CTL &= ~PDMA_DSCT_CTL_TBINTDIS_Msk;
+    }
+
+    if (u32Mask & PDMA_INT_TIMEOUT)
+    {
+        pdma->TOUTIEN |= (1ul << u32Ch);
     }
 }
 
@@ -372,20 +372,19 @@ void PDMA_EnableInt(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32Mask)
  */
 void PDMA_DisableInt(PDMA_T *pdma, uint32_t u32Ch, uint32_t u32Mask)
 {
-    switch (u32Mask)
+    if (u32Mask &  PDMA_INT_TRANS_DONE)
     {
-    case PDMA_INT_TRANS_DONE:
         pdma->INTEN &= ~(1ul << u32Ch);
-        break;
-    case PDMA_INT_TEMPTY:
-        pdma->DSCT[u32Ch].CTL |= PDMA_DSCT_CTL_TBINTDIS_Msk;
-        break;
-    case PDMA_INT_TIMEOUT:
-        pdma->TOUTIEN &= ~(1ul << u32Ch);
-        break;
+    }
 
-    default:
-        break;
+    if (u32Mask &  PDMA_INT_TEMPTY)
+    {
+        pdma->DSCT[u32Ch].CTL |= PDMA_DSCT_CTL_TBINTDIS_Msk;
+    }
+
+    if (u32Mask &  PDMA_INT_TIMEOUT)
+    {
+        pdma->TOUTIEN &= ~(1ul << u32Ch);
     }
 }
 

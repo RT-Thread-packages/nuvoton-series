@@ -290,6 +290,7 @@ uint32_t SDH_CardDetection(SDH_T *sdh, SDH_INFO_T *pSD, uint32_t card_num)
 
     if ((sdh->INTEN & u32INTEN_CDSRC_Msk) == u32INTEN_CDSRC_Msk)   /* Card detect pin from GPIO */
     {
+        sdh->CTL &= ~u32CTL_CLKKEEP_Msk;
         if ((sdh->INTSTS & u32INTSTS_CDSTS_Msk) == u32INTSTS_CDSTS_Msk)   /* Card remove */
         {
             pSD->IsCardInsert = (uint8_t)FALSE;
@@ -755,6 +756,39 @@ void SDH_Get_SD_info(SDH_T *sdh, SDH_INFO_T *pSD)
 //    printf("The size is %d KB\n", pSD->diskSize);
 }
 
+static uint32_t SDH_ResetCard(SDH_T *sdh, SDH_INFO_T *pSD)
+{
+    uint32_t volatile i;
+    uint32_t u32TimeOutCount;
+
+    sdh->GINTEN = 0ul;
+    sdh->CTL &= ~SDH_CTL_SDNWR_Msk;
+    sdh->CTL |=  0x09ul << SDH_CTL_SDNWR_Pos;   /* set SDNWR = 9 */
+    sdh->CTL &= ~SDH_CTL_BLKCNT_Msk;
+    sdh->CTL |=  0x01ul << SDH_CTL_BLKCNT_Pos;  /* set BLKCNT = 1 */
+    sdh->CTL &= ~SDH_CTL_DBW_Msk;               /* SD 1-bit data bus */
+
+    pSD->i32ErrCode = 0;
+
+    /* set the clock to 300KHz */
+    SDH_Set_clock(sdh, 300ul);
+
+    /* power ON 74 clock */
+    sdh->CTL |= SDH_CTL_CLK74OEN_Msk;
+
+    u32TimeOutCount = SDH_TIMEOUT_CNT;
+    while ((sdh->CTL & SDH_CTL_CLK74OEN_Msk) == SDH_CTL_CLK74OEN_Msk)
+    {
+        if (--u32TimeOutCount == 0)
+        {
+            pSD->i32ErrCode = SDH_ERR_TIMEOUT;
+            break;
+        }
+    }
+
+    return SDH_SDCommand(sdh, pSD, 0ul, 0ul);
+}
+
 /** @endcond HIDDEN_SYMBOLS */
 
 
@@ -852,7 +886,24 @@ void SDH_Open(SDH_T *sdh, SDH_INFO_T *pSD, uint32_t u32CardDetSrc)
     for (i = 0; i < 0x100; i++);
 
     sdh->INTSTS = u32INTSTS_CDIF_Msk;
-    sdh->INTEN |= u32INTEN_CDIEN_Msk;
+
+    if ((u32CardDetSrc & CardDetect_From_DAT3) == CardDetect_From_DAT3)
+    {
+        /* Use polling mode. */
+        sdh->INTEN &= ~u32INTEN_CDIEN_Msk;
+    }
+    else
+    {
+        sdh->INTEN |= u32INTEN_CDIEN_Msk;
+    }
+
+    if ((u32CardDetSrc & CardDetect_From_DAT3) == CardDetect_From_DAT3)
+    {
+        /* Forcefully reset the SD card state to idle to prevent DAT3 voltage in an unexpected level due to transmission terminated. */
+        /* In DAT3 SD card detection mode, an unexpected IO state occurs. When the card is inserted and a low voltage level on DAT3 pin is detected. At this point, we issue a CMD0 command to the SD card to transition it into the IDLE mode, causing the DAT3 signal to return to a high voltage level. */
+        SDH_ResetCard(sdh, pSD);
+    }
+
 }
 
 

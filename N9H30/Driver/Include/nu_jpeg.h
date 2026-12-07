@@ -346,48 +346,48 @@
 #define JPEG_GET_INT_STATUS()                   (inp32(REG_JINTCR) & 0x010000FF)
 #define JPEG_CLEAR_INT(u32Intflag)              outp32(REG_JINTCR, (inp32 (REG_JINTCR) & ~0xFF) | u32Intflag)
 
-static INT jpegSetEncodeMode(UINT8 u8SourceFormat, UINT16 u16JpegFormat);
-static INT jpegSetDecodeMode(UINT32 u8OutputFormat);
-static BOOL jpegPollInt(UINT32 u32Intflag);
-static VOID jpegEncodeTrigger(void);
-static VOID jpegDecodeTrigger(void);
-static VOID jpegGetDecodedDimension(
-    PUINT16 pu16Height,         //Decode/Encode Height
-    PUINT16 pu16Width           //Decode/Encode Width
+static int32_t jpegSetEncodeMode(uint8_t u8SourceFormat, uint16_t u16JpegFormat);
+static int32_t jpegSetDecodeMode(uint32_t u8OutputFormat);
+static int jpegPollInt(uint32_t u32Intflag);
+static void jpegEncodeTrigger(void);
+static void jpegDecodeTrigger(void);
+static void jpegGetDecodedDimension(
+    uint16_t *pu16Height,       //Decode/Encode Height
+    uint16_t *pu16Width         //Decode/Encode Width
 );
-static VOID jpegSetDimension(
-    UINT16 u16Height,           //Decode/Encode Height
-    UINT16 u16Width             //Decode/Encode Width
+static void jpegSetDimension(
+    uint16_t u16Height,         //Decode/Encode Height
+    uint16_t u16Width           //Decode/Encode Width
 );
-static VOID jpegGetDimension(
-    PUINT16 pu16Height,         //Decoded Height from bit stream
-    PUINT16 pu16Width           //Decoded Width  from bit stream
+static void jpegGetDimension(
+    uint16_t *pu16Height,       //Decoded Height from bit stream
+    uint16_t *pu16Width         //Decoded Width  from bit stream
 );
-static INT jpegSetWindowDecode(
-    UINT16  u16StartMCUX,   //Start X MCU
-    UINT16  u16StartMCUY,   //Horizontal Scaling Factor
-    UINT16  u16EndMCUX,     //Vertical Scaling Factor
-    UINT16  u16EndMCUY,     //Horizontal Scaling Factor
-    UINT32  u32Stride       //Decode Output Stride
+static int32_t jpegSetWindowDecode(
+    uint16_t u16StartMCUX,      //Start X MCU
+    uint16_t u16StartMCUY,      //Horizontal Scaling Factor
+    uint16_t u16EndMCUX,        //Vertical Scaling Factor
+    uint16_t u16EndMCUY,        //Horizontal Scaling Factor
+    uint32_t u32Stride          //Decode Output Stride
 );
-static INT jpegCalScalingFactor(
-    UINT8   u8Mode,                     //Up / Down Scaling
-    UINT16  u16Height,                  //Original Height
-    UINT16  u16Width,                   //Original Width
-    UINT16  u16ScalingHeight,           //Scaled Height
-    UINT16  u16ScalingWidth,            //Scaled Width
-    PUINT16 pu16RatioH,                 //Horizontal Ratio
-    PUINT16 pu16RatioW                  //Vertical Ratio
+static int32_t jpegCalScalingFactor(
+    uint8_t  u8Mode,            //Up / Down Scaling
+    uint16_t u16Height,         //Original Height
+    uint16_t u16Width,          //Original Width
+    uint16_t u16ScalingHeight,  //Scaled Height
+    uint16_t u16ScalingWidth,   //Scaled Width
+    uint16_t *pu16RatioH,       //Horizontal Ratio
+    uint16_t *pu16RatioW        //Vertical Ratio
 );
-static INT jpegSetScalingFactor(
-    UINT8   u8Mode,                 //Up / Down Scaling
-    UINT16  u16FactorH,             //Vertical Scaling Factor
-    UINT16  u16FactorW              //Horizontal Scaling Factor
+static int32_t jpegSetScalingFactor(
+    uint8_t  u8Mode,            //Up / Down Scaling
+    uint16_t u16FactorH,        //Vertical Scaling Factor
+    uint16_t u16FactorW         //Horizontal Scaling Factor
 );
-static VOID jpegGetScalingFactor(
-    UINT8   u8Mode,             //Up / Down Scaling
-    PUINT16 pu16FactorH,        //Vertical Scaling Factor
-    PUINT16 pu16FactorW         //Horizontal Scaling Factor
+static void jpegGetScalingFactor(
+    uint8_t  u8Mode,            //Up / Down Scaling
+    uint16_t *pu16FactorH,      //Vertical Scaling Factor
+    uint16_t *pu16FactorW       //Horizontal Scaling Factor
 );
 /// @endcond HIDDEN_SYMBOLS
 

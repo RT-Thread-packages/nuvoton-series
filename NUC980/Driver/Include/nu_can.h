@@ -444,6 +444,9 @@ uint32_t CAN_GetCANBitRate(CAN_T *tCAN);
 uint32_t CAN_IsNewDataReceived(CAN_T *tCAN, uint8_t u8MsgObj);
 void CAN_LeaveInitMode(CAN_T *tCAN);
 int32_t CAN_SetRxMsgObjAndMsk(CAN_T *tCAN, uint8_t u8MsgObj, uint8_t u8idType, uint32_t u32id, uint32_t u32idmask, uint8_t u8singleOrFifoLast);
+int32_t CAN_GetRxMsgObjAndMsk(CAN_T *tCAN, uint8_t u8MsgObj, uint8_t *pu8IdType, uint32_t *pu32Id, uint32_t *pu32IdMask, uint8_t *pu8IsSingleOrFifoLast);
+int32_t CAN_InitialMsgObj(CAN_T *tCAN, uint8_t u8MsgObj);
+
 int32_t CAN_SetRxMsgObj(CAN_T *tCAN, uint8_t u8MsgObj, uint8_t u8idType, uint32_t u32id, uint8_t u8singleOrFifoLast);
 void CAN_WaitMsg(CAN_T *tCAN);
 int32_t CAN_ReadMsgObj(CAN_T *tCAN, uint8_t u8MsgObj, uint8_t u8Release, STR_CANMSG_T *pCanMsg);

@@ -1,3 +1,4 @@
+# RT-Thread building script for component
 Import('rtconfig')
 from building import *
 

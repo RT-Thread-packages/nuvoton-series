@@ -627,6 +627,12 @@ typedef struct
 #define CardDetect_From_GPIO  (1ul << 8)   /*!< Card detection pin is GPIO \hideinitializer */
 #define CardDetect_From_DAT3  (1ul << 9)   /*!< Card detection pin is DAT3 \hideinitializer */
 
+/* SDH Define Error Code */
+#define SDH_TIMEOUT_CNT     2000000             /*!< SDH time-out counter \hideinitializer */
+#define SDH_OK              ( 0L)               /*!< SDH operation OK \hideinitializer */
+#define SDH_ERR_FAIL        (-1L)               /*!< SDH operation failed \hideinitializer */
+#define SDH_ERR_TIMEOUT     (-2L)               /*!< SDH operation abort due to timeout error \hideinitializer */
+
 /*@}*/ /* end of group N9H30_SDH_EXPORTED_CONSTANTS */
 
 /** @addtogroup N9H30_SDH_EXPORTED_TYPEDEF SDH Exported Type Defines
@@ -647,6 +653,7 @@ typedef struct SDH_info_t
     unsigned int    diskSize;       /*!< Disk size in K bytes */
     int             sectorSize;     /*!< Sector size in bytes */
     unsigned char   *dmabuf;
+    int32_t         i32ErrCode;     /*!< SDH global error code */
 } SDH_INFO_T;                      /*!< Structure holds SD card info */
 
 /*@}*/ /* end of group N9H30_SDH_EXPORTED_TYPEDEF */

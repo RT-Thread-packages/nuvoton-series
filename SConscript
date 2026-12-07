@@ -16,9 +16,6 @@ if GetDepend(['SOC_SERIES_M460']):
 if GetDepend(['SOC_SERIES_M480']):
     objs = objs + SConscript('M480/SConscript')
 
-if GetDepend(['SOC_SERIES_M031']):
-    objs = objs + SConscript('M031/SConscript')
-
 if GetDepend(['SOC_SERIES_M2354']):
     objs = objs + SConscript('M2354/SConscript')
 

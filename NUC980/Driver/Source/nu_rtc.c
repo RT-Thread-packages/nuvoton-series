@@ -437,7 +437,7 @@ void RTC_SetAlarmDateAndTime(S_RTC_TIME_DATA_T *sPt)
 {
     uint32_t u32RegCALM, u32RegTALM;
 
-    if (sPt == 0)
+    if (sPt == NULL)
     {
     }
     else

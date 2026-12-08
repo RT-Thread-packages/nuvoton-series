@@ -6,7 +6,7 @@
  *           bits definitions and memory mapping for NuMicro M480 MCU.
  *
  * SPDX-License-Identifier: Apache-2.0
- * @copyright (C) 2017-2020 Nuvoton Technology Corp. All rights reserved.
+ * @copyright (C) 2022-2024 Nuvoton Technology Corp. All rights reserved.
  *****************************************************************************/
 /**
   \mainpage NuMicro M480 Driver Reference Guide
@@ -45,7 +45,7 @@
   *
   * <b>Copyright Notice</b>
   *
-  * Copyright (C) 2017-2020 Nuvoton Technology Corp. All rights reserved.
+  * Copyright (C) 2022-2024 Nuvoton Technology Corp. All rights reserved.
   */
 #ifndef __M480_H__
 #define __M480_H__
@@ -86,7 +86,7 @@ typedef enum IRQn
     CKFAIL_IRQn                   = 4,        /*!< Clock failed Interrupt                           */
     RTC_IRQn                      = 6,        /*!< Real Time Clock Interrupt                        */
     TAMPER_IRQn                   = 7,        /*!< Tamper detection Interrupt                       */
-    WDT_IRQn                      = 8,        /*!< Watchdog timer Interrupt                         */
+    WDT0_IRQn                     = 8,        /*!< Watchdog timer Interrupt                         */
     WWDT_IRQn                     = 9,        /*!< Window Watchdog timer Interrupt                  */
     EINT0_IRQn                    = 10,       /*!< External Input 0 Interrupt                       */
     EINT1_IRQn                    = 11,       /*!< External Input 1 Interrupt                       */
@@ -119,6 +119,7 @@ typedef enum IRQn
     I2C0_IRQn                     = 38,       /*!< I2C 0 Interrupt                                  */
     I2C1_IRQn                     = 39,       /*!< I2C 1 Interrupt                                  */
     PDMA_IRQn                     = 40,       /*!< Peripheral DMA Interrupt                         */
+    PDMA0_IRQn                    = PDMA_IRQn,       /*!< Peripheral DMA Interrupt                         */
     DAC_IRQn                      = 41,       /*!< DAC Interrupt                                    */
     EADC00_IRQn                   = 42,       /*!< EADC00 Interrupt                                 */
     EADC01_IRQn                   = 43,       /*!< EADC01 Interrupt                                 */
@@ -139,10 +140,10 @@ typedef enum IRQn
     SC1_IRQn                      = 59,       /*!< Smart Card 1 Interrupt                           */
     SC2_IRQn                      = 60,       /*!< Smart Card 2 Interrupt                           */
     SPI3_IRQn                     = 62,       /*!< SPI3 Interrupt                                   */
-    EMAC_TX_IRQn                  = 66,       /*!< Ethernet MAC TX Interrupt                        */
-    EMAC_RX_IRQn                  = 67,       /*!< Ethernet MAC RX Interrupt                        */
+    EMAC0_TX_IRQn                  = 66,       /*!< Ethernet MAC TX Interrupt                        */
+    EMAC0_RX_IRQn                  = 67,       /*!< Ethernet MAC RX Interrupt                        */
     SDH0_IRQn                     = 64,       /*!< Secure Digital Host Controller 0 Interrupt       */
-    USBD20_IRQn                   = 65,       /*!< High Speed USB device Interrupt                  */
+    HSUSBD_IRQn                   = 65,       /*!< High Speed USB device Interrupt                  */
     I2S0_IRQn                     = 68,       /*!< I2S0 Interrupt                                   */
     OPA_IRQn                      = 70,       /*!< OPA Interrupt                                    */
     CRPT_IRQn                     = 71,       /*!< CRPT Interrupt                                   */
@@ -165,7 +166,7 @@ typedef enum IRQn
     EINT7_IRQn                    = 89,       /*!< External Input 7 Interrupt                       */
     SDH1_IRQn                     = 90,       /*!< Secure Digital Host Controller 1 Interrupt       */
     HSUSBH_IRQn                   = 92,       /*!< High speed USB host Interrupt                    */
-    USBOTG20_IRQn                 = 93,       /*!< High speed USB OTG Interrupt                     */
+    HSOTG_IRQn                 = 93,       /*!< High speed USB OTG Interrupt                     */
     TRNG_IRQn                     = 101,      /*!< TRNG Interrupt                                   */
     UART6_IRQn                    = 102,      /*!< UART6 Interrupt                                  */
     UART7_IRQn                    = 103,      /*!< UART7 Interrupt                                  */
@@ -279,13 +280,13 @@ IRQn_Type;
 #define GPIOF_BASE             (AHBPERIPH_BASE + 0x04140UL)
 #define GPIOG_BASE             (AHBPERIPH_BASE + 0x04180UL)
 #define GPIOH_BASE             (AHBPERIPH_BASE + 0x041C0UL)
-#define GPIOI_BASE             (AHBPERIPH_BASE + 0x04200UL)
 #define GPIO_DBCTL_BASE        (AHBPERIPH_BASE + 0x04440UL)
 #define GPIO_PIN_DATA_BASE     (AHBPERIPH_BASE + 0x04800UL)
 #define PDMA_BASE              (AHBPERIPH_BASE + 0x08000UL)
+#define PDMA0_BASE             (PDMA_BASE)
 #define USBH_BASE              (AHBPERIPH_BASE + 0x09000UL)
 #define HSUSBH_BASE            (AHBPERIPH_BASE + 0x1A000UL)
-#define EMAC_BASE              (AHBPERIPH_BASE + 0x0B000UL)
+#define EMAC0_BASE             (AHBPERIPH_BASE + 0x0B000UL)
 #define FMC_BASE               (AHBPERIPH_BASE + 0x0C000UL)
 #define SDH0_BASE              (AHBPERIPH_BASE + 0x0D000UL)
 #define SDH1_BASE              (AHBPERIPH_BASE + 0x0E000UL)
@@ -385,9 +386,10 @@ IRQn_Type;
 #define GPH                  ((GPIO_T *)  GPIOH_BASE)
 #define GPIO                 ((GPIO_DBCTL_T *) GPIO_DBCTL_BASE)
 #define PDMA                 ((PDMA_T *)  PDMA_BASE)
+#define PDMA0                ((PDMA_T *)  PDMA0_BASE)
 #define USBH                 ((USBH_T *)  USBH_BASE)
 #define HSUSBH               ((HSUSBH_T *)  HSUSBH_BASE)
-#define EMAC                 ((EMAC_T *)  EMAC_BASE)
+#define EMAC0                ((EMAC_T *)  EMAC0_BASE)
 #define FMC                  ((FMC_T *)   FMC_BASE)
 #define SDH0                 ((SDH_T *)   SDH0_BASE)
 #define SDH1                 ((SDH_T *)   SDH1_BASE)
@@ -464,9 +466,10 @@ IRQn_Type;
   @{
  */
 
-typedef volatile unsigned char  vu8;        ///< Define 8-bit unsigned volatile data type
-typedef volatile unsigned short vu16;       ///< Define 16-bit unsigned volatile data type
-typedef volatile unsigned long  vu32;       ///< Define 32-bit unsigned volatile data type
+typedef volatile uint8_t  vu8;        ///< Define 8-bit unsigned volatile data type
+typedef volatile uint16_t vu16;       ///< Define 16-bit unsigned volatile data type
+typedef volatile uint32_t vu32;       ///< Define 32-bit unsigned volatile data type
+typedef volatile uint64_t vu64;       ///< Define 64-bit unsigned volatile data type
 
 /**
   * @brief Get a 8-bit unsigned value from specified address

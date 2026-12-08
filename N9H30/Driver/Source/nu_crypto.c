@@ -48,12 +48,12 @@ static uint32_t g_TDES_CTL[4];
   * @param[in]  u32Seed  The new seed. Only valid when u32SeedReload is PRNG_SEED_RELOAD.
   * @return None
   */
-void PRNG_Open(uint32_t u32KeySize, uint32_t u32SeedReload, uint32_t u32Seed)
+void PRNG_Open(CRPT_T *crpt, uint32_t u32KeySize, uint32_t u32SeedReload, uint32_t u32Seed)
 {
     if (u32SeedReload)
-        CRPT->PRNG_SEED = u32Seed;
+        crpt->PRNG_SEED = u32Seed;
 
-    CRPT->PRNG_CTL = (u32KeySize << CRPT_PRNG_CTL_KEYSZ_Pos) |
+    crpt->PRNG_CTL = (u32KeySize << CRPT_PRNG_CTL_KEYSZ_Pos) |
                      (u32SeedReload << CRPT_PRNG_CTL_SEEDRLD_Pos);
 }
 
@@ -61,9 +61,9 @@ void PRNG_Open(uint32_t u32KeySize, uint32_t u32SeedReload, uint32_t u32Seed)
   * @brief  Start to generate one PRNG key.
   * @return None
   */
-void PRNG_Start(void)
+void PRNG_Start(CRPT_T *crpt)
 {
-    CRPT->PRNG_CTL |= CRPT_PRNG_CTL_START_Msk;
+    crpt->PRNG_CTL |= CRPT_PRNG_CTL_START_Msk;
 }
 
 /**
@@ -71,18 +71,18 @@ void PRNG_Start(void)
   * @param[out]  u32RandKey  The key buffer to store newly generated PRNG key.
   * @return None
   */
-void PRNG_Read(uint32_t u32RandKey[])
+void PRNG_Read(CRPT_T *crpt, uint32_t u32RandKey[])
 {
     uint32_t  i, wcnt;
 
-    wcnt = (((CRPT->PRNG_CTL & CRPT_PRNG_CTL_KEYSZ_Msk) >> CRPT_PRNG_CTL_KEYSZ_Pos) + 1U) * 2U;
+    wcnt = (((crpt->PRNG_CTL & CRPT_PRNG_CTL_KEYSZ_Msk) >> CRPT_PRNG_CTL_KEYSZ_Pos) + 1U) * 2U;
 
     for (i = 0U; i < wcnt; i++)
     {
-        u32RandKey[i] = CRPT->PRNG_KEY[i];
+        u32RandKey[i] = crpt->PRNG_KEY[i];
     }
 
-    CRPT->PRNG_CTL &= ~CRPT_PRNG_CTL_SEEDRLD_Msk;
+    crpt->PRNG_CTL &= ~CRPT_PRNG_CTL_SEEDRLD_Msk;
 }
 
 
@@ -110,15 +110,15 @@ void PRNG_Read(uint32_t u32RandKey[])
   *         - \ref AES_IN_OUT_SWAP
   * @return None
   */
-void AES_Open(uint32_t u32Channel, uint32_t u32EncDec,
+void AES_Open(CRPT_T *crpt, uint32_t u32Channel, uint32_t u32EncDec,
               uint32_t u32OpMode, uint32_t u32KeySize, uint32_t u32SwapType)
 {
-    CRPT->AES_CTL = (u32Channel << CRPT_AES_CTL_CHANNEL_Pos) |
+    crpt->AES_CTL = (u32Channel << CRPT_AES_CTL_CHANNEL_Pos) |
                     (u32EncDec << CRPT_AES_CTL_ENCRPT_Pos) |
                     (u32OpMode << CRPT_AES_CTL_OPMODE_Pos) |
                     (u32KeySize << CRPT_AES_CTL_KEYSZ_Pos) |
                     (u32SwapType << CRPT_AES_CTL_OUTSWAP_Pos);
-    g_AES_CTL[u32Channel] = CRPT->AES_CTL;
+    g_AES_CTL[u32Channel] = crpt->AES_CTL;
 }
 
 /**
@@ -130,10 +130,10 @@ void AES_Open(uint32_t u32Channel, uint32_t u32EncDec,
   *         - \ref CRYPTO_DMA_LAST       Last AES encrypt/decrypt of a series of AES_Start.
   * @return None
   */
-void AES_Start(int32_t u32Channel, uint32_t u32DMAMode)
+void AES_Start(CRPT_T *crpt, int32_t u32Channel, uint32_t u32DMAMode)
 {
-    CRPT->AES_CTL = g_AES_CTL[u32Channel];
-    CRPT->AES_CTL |= CRPT_AES_CTL_START_Msk | (u32DMAMode << CRPT_AES_CTL_DMALAST_Pos);
+    crpt->AES_CTL = g_AES_CTL[u32Channel];
+    crpt->AES_CTL |= CRPT_AES_CTL_START_Msk | (u32DMAMode << CRPT_AES_CTL_DMALAST_Pos);
 }
 
 /**
@@ -146,12 +146,12 @@ void AES_Start(int32_t u32Channel, uint32_t u32DMAMode)
   *         - \ref AES_KEY_SIZE_256
   * @return None
   */
-void AES_SetKey(uint32_t u32Channel, uint32_t au32Keys[], uint32_t u32KeySize)
+void AES_SetKey(CRPT_T *crpt, uint32_t u32Channel, uint32_t au32Keys[], uint32_t u32KeySize)
 {
     int       i, wcnt;
     uint32_t  *key_ptr;
 
-    key_ptr = (uint32_t *)((uint32_t)&CRPT->AES0_KEY0 + (u32Channel * 0x3C));
+    key_ptr = (uint32_t *)((uint32_t)&crpt->AES0_KEY0 + (u32Channel * 0x3C));
     wcnt = 4 + u32KeySize * 2;
     for (i = 0; i < wcnt; i++, key_ptr++)
         *key_ptr = au32Keys[i];
@@ -163,12 +163,12 @@ void AES_SetKey(uint32_t u32Channel, uint32_t au32Keys[], uint32_t u32KeySize)
   * @param[in]  au32IV      A four entry word array contains AES initial vectors.
   * @return None
   */
-void AES_SetInitVect(uint32_t u32Channel, uint32_t au32IV[])
+void AES_SetInitVect(CRPT_T *crpt, uint32_t u32Channel, uint32_t au32IV[])
 {
     int       i;
     uint32_t  *key_ptr;
 
-    key_ptr = (uint32_t *)((uint32_t)&CRPT->AES0_IV0 + (u32Channel * 0x3C));
+    key_ptr = (uint32_t *)((uint32_t)&crpt->AES0_IV0 + (u32Channel * 0x3C));
     for (i = 0; i < 4; i++, key_ptr++)
         *key_ptr = au32IV[i];
 }
@@ -181,12 +181,12 @@ void AES_SetInitVect(uint32_t u32Channel, uint32_t au32IV[])
   * @param[in]  u32TransCnt  AES DMA transfer byte count
   * @return None
   */
-void AES_SetDMATransfer(uint32_t u32Channel, uint32_t u32SrcAddr,
+void AES_SetDMATransfer(CRPT_T *crpt, uint32_t u32Channel, uint32_t u32SrcAddr,
                         uint32_t u32DstAddr, uint32_t u32TransCnt)
 {
-    *(uint32_t *)((uint32_t)&CRPT->AES0_SADDR + (u32Channel * 0x3C)) = u32SrcAddr;
-    *(uint32_t *)((uint32_t)&CRPT->AES0_DADDR + (u32Channel * 0x3C)) = u32DstAddr;
-    *(uint32_t *)((uint32_t)&CRPT->AES0_CNT + (u32Channel * 0x3C)) = u32TransCnt;
+    *(uint32_t *)((uint32_t)&crpt->AES0_SADDR + (u32Channel * 0x3C)) = u32SrcAddr;
+    *(uint32_t *)((uint32_t)&crpt->AES0_DADDR + (u32Channel * 0x3C)) = u32DstAddr;
+    *(uint32_t *)((uint32_t)&crpt->AES0_CNT + (u32Channel * 0x3C)) = u32TransCnt;
 }
 
 /**
@@ -210,9 +210,10 @@ void AES_SetDMATransfer(uint32_t u32Channel, uint32_t u32SrcAddr,
   *         - \ref TDES_IN_OUT_WHL_SWAP
   * @return None
   */
-void TDES_Open(uint32_t u32Channel, uint32_t u32EncDec, int32_t Is3DES, int32_t Is3Key,
+void TDES_Open(CRPT_T *crpt, uint32_t u32Channel, uint32_t u32EncDec, int32_t Is3DES, int32_t Is3Key,
                uint32_t u32OpMode, uint32_t u32SwapType)
 {
+    (void)crpt;
     g_TDES_CTL[u32Channel] = (u32Channel << CRPT_TDES_CTL_CHANNEL_Pos) |
                              (u32EncDec << CRPT_TDES_CTL_ENCRPT_Pos) |
                              u32OpMode | (u32SwapType << CRPT_TDES_CTL_BLKSWAP_Pos);
@@ -235,10 +236,10 @@ void TDES_Open(uint32_t u32Channel, uint32_t u32EncDec, int32_t Is3DES, int32_t 
   *         - \ref CRYPTO_DMA_LAST       Last TDES encrypt/decrypt of a series of TDES_Start.
   * @return None
   */
-void TDES_Start(int32_t u32Channel, uint32_t u32DMAMode)
+void TDES_Start(CRPT_T *crpt, int32_t u32Channel, uint32_t u32DMAMode)
 {
     g_TDES_CTL[u32Channel] |= CRPT_TDES_CTL_START_Msk | (u32DMAMode << CRPT_TDES_CTL_DMALAST_Pos);
-    CRPT->TDES_CTL = g_TDES_CTL[u32Channel];
+    crpt->TDES_CTL = g_TDES_CTL[u32Channel];
 }
 
 /**
@@ -247,12 +248,12 @@ void TDES_Start(int32_t u32Channel, uint32_t u32DMAMode)
   * @param[in]  au8Keys     The TDES keys.
   * @return None
   */
-void TDES_SetKey(uint32_t u32Channel, uint32_t au32Keys[3][2])
+void TDES_SetKey(CRPT_T *crpt, uint32_t u32Channel, uint32_t au32Keys[3][2])
 {
     int         i;
     uint32_t    *pu32TKey;
 
-    pu32TKey = (uint32_t *)((uint32_t)&CRPT->TDES0_KEY1H + (0x40 * u32Channel));
+    pu32TKey = (uint32_t *)((uint32_t)&crpt->TDES0_KEY1H + (0x40 * u32Channel));
     for (i = 0; i < 3; i++)
     {
         *pu32TKey = au32Keys[i][0];   /* TDESn_KEYxH */
@@ -269,10 +270,10 @@ void TDES_SetKey(uint32_t u32Channel, uint32_t au32Keys[3][2])
   * @param[in]  u32IVL      TDES initial vector low word.
   * @return None
   */
-void TDES_SetInitVect(uint32_t u32Channel, uint32_t u32IVH, uint32_t u32IVL)
+void TDES_SetInitVect(CRPT_T *crpt, uint32_t u32Channel, uint32_t u32IVH, uint32_t u32IVL)
 {
-    *(uint32_t *)((uint32_t)&CRPT->TDES0_IVH + 0x40 * u32Channel) = u32IVH;
-    *(uint32_t *)((uint32_t)&CRPT->TDES0_IVL + 0x40 * u32Channel) = u32IVL;
+    *(uint32_t *)((uint32_t)&crpt->TDES0_IVH + 0x40 * u32Channel) = u32IVH;
+    *(uint32_t *)((uint32_t)&crpt->TDES0_IVL + 0x40 * u32Channel) = u32IVL;
 }
 
 /**
@@ -283,12 +284,12 @@ void TDES_SetInitVect(uint32_t u32Channel, uint32_t u32IVH, uint32_t u32IVL)
   * @param[in]  u32TransCnt  TDES DMA transfer byte count
   * @return None
   */
-void TDES_SetDMATransfer(uint32_t u32Channel, uint32_t u32SrcAddr,
+void TDES_SetDMATransfer(CRPT_T *crpt, uint32_t u32Channel, uint32_t u32SrcAddr,
                          uint32_t u32DstAddr, uint32_t u32TransCnt)
 {
-    *(uint32_t *)((uint32_t)&CRPT->TDES0_SADDR + (u32Channel * 0x40)) = u32SrcAddr;
-    *(uint32_t *)((uint32_t)&CRPT->TDES0_DADDR + (u32Channel * 0x40)) = u32DstAddr;
-    *(uint32_t *)((uint32_t)&CRPT->TDES0_CNT + (u32Channel * 0x40)) = u32TransCnt;
+    *(uint32_t *)((uint32_t)&crpt->TDES0_SADDR + (u32Channel * 0x40)) = u32SrcAddr;
+    *(uint32_t *)((uint32_t)&crpt->TDES0_DADDR + (u32Channel * 0x40)) = u32DstAddr;
+    *(uint32_t *)((uint32_t)&crpt->TDES0_CNT + (u32Channel * 0x40)) = u32TransCnt;
 }
 
 /**
@@ -308,15 +309,15 @@ void TDES_SetDMATransfer(uint32_t u32Channel, uint32_t u32SrcAddr,
   *             If HMAC is not used, just give hmac_key_len a zero value.
   * @return None
   */
-void SHA_Open(uint32_t u32OpMode, uint32_t u32SwapType, int hmac_key_len)
+void SHA_Open(CRPT_T *crpt, uint32_t u32OpMode, uint32_t u32SwapType, int hmac_key_len)
 {
-    CRPT->HMAC_CTL = (u32OpMode << CRPT_HMAC_CTL_OPMODE_Pos) |
+    crpt->HMAC_CTL = (u32OpMode << CRPT_HMAC_CTL_OPMODE_Pos) |
                      (u32SwapType << CRPT_HMAC_CTL_OUTSWAP_Pos);
 
     if (hmac_key_len > 0)
     {
-        CRPT->HMAC_KEYCNT = hmac_key_len;
-        CRPT->HMAC_CTL |= CRPT_HMAC_CTL_HMACEN_Msk;
+        crpt->HMAC_KEYCNT = hmac_key_len;
+        crpt->HMAC_CTL |= CRPT_HMAC_CTL_HMACEN_Msk;
     }
 }
 
@@ -329,10 +330,10 @@ void SHA_Open(uint32_t u32OpMode, uint32_t u32SwapType, int hmac_key_len)
   *         - \ref CRYPTO_DMA_LAST       Last SHA encrypt of a series of SHA_Start.
   * @return None
   */
-void SHA_Start(uint32_t u32DMAMode)
+void SHA_Start(CRPT_T *crpt, uint32_t u32DMAMode)
 {
-    CRPT->HMAC_CTL &= ~(0x7 << CRPT_HMAC_CTL_DMALAST_Pos);
-    CRPT->HMAC_CTL |= CRPT_HMAC_CTL_START_Msk | (u32DMAMode << CRPT_HMAC_CTL_DMALAST_Pos);
+    crpt->HMAC_CTL &= ~(0x7 << CRPT_HMAC_CTL_DMALAST_Pos);
+    crpt->HMAC_CTL |= CRPT_HMAC_CTL_START_Msk | (u32DMAMode << CRPT_HMAC_CTL_DMALAST_Pos);
 }
 
 /**
@@ -341,10 +342,10 @@ void SHA_Start(uint32_t u32DMAMode)
   * @param[in]  u32TransCnt  SHA DMA transfer byte count
   * @return None
   */
-void SHA_SetDMATransfer(uint32_t u32SrcAddr, uint32_t u32TransCnt)
+void SHA_SetDMATransfer(CRPT_T *crpt, uint32_t u32SrcAddr, uint32_t u32TransCnt)
 {
-    CRPT->HMAC_SADDR = u32SrcAddr;
-    CRPT->HMAC_DMACNT = u32TransCnt;
+    crpt->HMAC_SADDR = u32SrcAddr;
+    crpt->HMAC_DMACNT = u32TransCnt;
 }
 
 /**
@@ -352,11 +353,11 @@ void SHA_SetDMATransfer(uint32_t u32SrcAddr, uint32_t u32TransCnt)
   * @param[out]  u32Digest  The SHA encrypt output digest.
   * @return None
   */
-void SHA_Read(uint32_t u32Digest[])
+void SHA_Read(CRPT_T *crpt, uint32_t u32Digest[])
 {
     uint32_t  i, wcnt;
 
-    i = (CRPT->HMAC_CTL & CRPT_HMAC_CTL_OPMODE_Msk) >> CRPT_HMAC_CTL_OPMODE_Pos;
+    i = (crpt->HMAC_CTL & CRPT_HMAC_CTL_OPMODE_Msk) >> CRPT_HMAC_CTL_OPMODE_Pos;
     if (i == SHA_MODE_SHA1)
     {
         wcnt = 5UL;
@@ -380,7 +381,7 @@ void SHA_Read(uint32_t u32Digest[])
     }
 
     for (i = 0; i < wcnt; i++)
-        u32Digest[i] = *(uint32_t *)((uint32_t) & (CRPT->HMAC_DGST0) + (i * 4));
+        u32Digest[i] = *(uint32_t *)((uint32_t) & (crpt->HMAC_DGST0) + (i * 4));
 }
 
 

@@ -43,7 +43,7 @@ typedef enum NSATTR
 
     /******  PNNSET1 **********************************************************************************/
     CRC_Attr    = 32 + 17,
-    CRPT_Attr   = 32 + 18,
+    CRYPTO_Attr   = 32 + 18,
 
     /******  PNNSET2 **********************************************************************************/
     EWDT_Attr   = 64 + 2,
@@ -59,7 +59,7 @@ typedef enum NSATTR
     BPWM0_Attr  = 64 + 26,
     BPWM1_Attr  = 64 + 27,
     /******  PNNSET3 **********************************************************************************/
-    QSPI0_Attr  = 96 + 0,
+    QSPI0_Attr  = 96,
     SPI0_Attr   = 96 + 1,
     SPI1_Attr   = 96 + 2,
     SPI2_Attr   = 96 + 3,
@@ -71,7 +71,7 @@ typedef enum NSATTR
     UART4_Attr  = 96 + 20,
     UART5_Attr  = 96 + 21,
     /******  PNNSET4 **********************************************************************************/
-    I2C0_Attr   = 128 + 0,
+    I2C0_Attr   = 128,
     I2C1_Attr   = 128 + 1,
     I2C2_Attr   = 128 + 2,
     SC0_Attr    = 128 + 16,
@@ -80,7 +80,7 @@ typedef enum NSATTR
 
 
     /******  PNNSET5 **********************************************************************************/
-    CAN0_Attr   = 160 + 0,
+    CAN0_Attr   = 160,
     QEI0_Attr   = 160 + 16,
     QEI1_Attr   = 160 + 17,
     ECAP0_Attr  = 160 + 20,
@@ -89,7 +89,7 @@ typedef enum NSATTR
     LCD_Attr    = 160 + 27,
 
     /******  PNNSET6 **********************************************************************************/
-    USBD_Attr   = 192 + 0,
+    USBD_Attr   = 192,
     USCI0_Attr  = 192 + 16,
     USCI1_Attr  = 192 + 17
 
@@ -178,7 +178,7 @@ typedef enum NSATTR
  *              - \ref SCU_SVIOIEN_FLASHIEN_Msk
  *              - \ref SCU_SVIOIEN_SCUIEN_Msk
  *              - \ref SCU_SVIOIEN_SYSIEN_Msk
- *              - \ref SCU_SVIOIEN_CRPTIEN_Msk
+ *              - \ref SCU_SVIOIEN_CRYPTOIEN_Msk
  *
  * @return      None
  *
@@ -207,7 +207,7 @@ typedef enum NSATTR
  *              - \ref SCU_SVIOIEN_FLASHIEN_Msk
  *              - \ref SCU_SVIOIEN_SCUIEN_Msk
  *              - \ref SCU_SVIOIEN_SYSIEN_Msk
- *              - \ref SCU_SVIOIEN_CRPTIEN_Msk
+ *              - \ref SCU_SVIOIEN_CRYPTOIEN_Msk
  *
  * @return      None
  *
@@ -250,7 +250,7 @@ typedef enum NSATTR
   *             - \ref SCU_SVINTSTS_FLASHIF_Msk
   *             - \ref SCU_SVINTSTS_SCUIF_Msk
   *             - \ref SCU_SVINTSTS_SYSIF_Msk
-  *             - \ref SCU_SVINTSTS_CRPTIF_Msk
+  *             - \ref SCU_SVINTSTS_CRYPTOIF_Msk
   *
   * @return     None
   *

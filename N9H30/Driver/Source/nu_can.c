@@ -521,6 +521,76 @@ int32_t CAN_BasicReceiveMsg(CAN_T *tCAN, STR_CANMSG_T *pCanMsg)
     return rev;
 }
 
+int32_t CAN_GetRxMsgObjAndMsk(CAN_T *tCAN,
+                              uint8_t u8MsgObj,
+                              uint8_t *pu8IdType,
+                              uint32_t *pu32Id,
+                              uint32_t *pu32IdMask,
+                              uint8_t *pu8IsSingleOrFifoLast)
+{
+    uint32_t u32MsgIfNum;
+    uint32_t mask1, mask2;
+
+    if ((u32MsgIfNum = LockIF_TL(tCAN)) == 2ul)
+        return 0;
+
+    tCAN->IF[u32MsgIfNum].CMASK =
+        CAN_IF_CMASK_MASK_Msk | CAN_IF_CMASK_ARB_Msk | CAN_IF_CMASK_CONTROL_Msk;
+
+    tCAN->IF[u32MsgIfNum].CREQ = 1ul + u8MsgObj;
+
+    while (tCAN->IF[u32MsgIfNum].CREQ & CAN_IF_CREQ_BUSY_Msk) { }
+
+    mask1 = tCAN->IF[u32MsgIfNum].MASK1;
+    mask2 = tCAN->IF[u32MsgIfNum].MASK2;
+    *pu32IdMask = (mask2 << 16) | mask1;
+
+    if (tCAN->IF[u32MsgIfNum].ARB2 & CAN_IF_ARB2_XTD_Msk)
+    {
+        *pu8IdType = CAN_EXT_ID;
+        *pu32Id = ((tCAN->IF[u32MsgIfNum].ARB2 & 0x1FFFul) << 16) |
+                  tCAN->IF[u32MsgIfNum].ARB1;
+    }
+    else
+    {
+        *pu8IdType = CAN_STD_ID;
+        *pu32Id = (tCAN->IF[u32MsgIfNum].ARB2 & CAN_IF_ARB2_ID_Msk) >> 2;
+    }
+
+    if (tCAN->IF[u32MsgIfNum].MCON & CAN_IF_MCON_EOB_Msk)
+        *pu8IsSingleOrFifoLast = 1;
+    else
+        *pu8IsSingleOrFifoLast = 0;
+
+    ReleaseIF(tCAN, u32MsgIfNum);
+
+    return 1;
+}
+
+int32_t CAN_InitialMsgObj(CAN_T *tCAN, uint8_t u8MsgObj)
+{
+    uint32_t u32MsgIfNum;
+
+    if ((u32MsgIfNum = LockIF_TL(tCAN)) == 2ul)
+        return 0;
+
+    tCAN->IF[u32MsgIfNum].CMASK = CAN_IF_CMASK_WRRD_Msk | CAN_IF_CMASK_MASK_Msk | CAN_IF_CMASK_ARB_Msk | CAN_IF_CMASK_CONTROL_Msk;
+
+    tCAN->IF[u32MsgIfNum].ARB1 = 0;
+    tCAN->IF[u32MsgIfNum].ARB2 = 0;
+    tCAN->IF[u32MsgIfNum].MASK1 = 0;
+    tCAN->IF[u32MsgIfNum].MASK2 = 0;
+    tCAN->IF[u32MsgIfNum].MCON = 0;
+
+    tCAN->IF[u32MsgIfNum].CREQ = 1ul + u8MsgObj;
+
+    while (tCAN->IF[u32MsgIfNum].CREQ & CAN_IF_CREQ_BUSY_Msk) { }
+
+    ReleaseIF(tCAN, u32MsgIfNum);
+
+    return 1;
+}
+
 /**
   * @brief Set Rx message object, include ID mask.
   * @param[in] tCAN The pointer to CAN module base address.

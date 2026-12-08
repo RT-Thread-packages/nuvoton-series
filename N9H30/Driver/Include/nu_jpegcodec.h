@@ -209,14 +209,14 @@ typedef struct nu_jpeg_qtab *nu_jpeg_qtab_t;
 #define JPEG_IOCTL_IS_READY               67   /*!< Check JPEG codec is ready or not */
 #define JPEG_IOCTL_WAITDONE               68   /*!< Wait JPEG action done. */
 
-INT jpegSetQTAB(PUINT8 puQTable0, PUINT8 puQTable1, PUINT8 puQTable2, UINT8 u8num);
-INT jpegOpen(void);
-VOID jpegClose(void);
-VOID jpegInit(void);
-VOID jpegGetInfo(JPEG_INFO_T *info);
-BOOL jpegIsReady(void);
-INT jpegWait(void);
-VOID jpegIoctl(UINT32 cmd, UINT32 arg0, UINT32 arg1);
+int32_t jpegSetQTAB(uint8_t *puQTable0, uint8_t *puQTable1, uint8_t *puQTable2, uint8_t u8num);
+int32_t jpegOpen(void);
+void jpegClose(void);
+void jpegInit(void);
+void jpegGetInfo(JPEG_INFO_T *info);
+int jpegIsReady(void);
+int32_t jpegWait(void);
+void jpegIoctl(uint32_t cmd, uint32_t arg0, uint32_t arg1);
 
 /*@}*/ /* end of group N9H30_JPEG_EXPORTED_FUNCTIONS */
 

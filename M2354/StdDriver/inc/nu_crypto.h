@@ -78,26 +78,6 @@ extern "C"
 #define AES_IN_SWAP             (2UL)     /*!< AES swap input data                     \hideinitializer */
 #define AES_IN_OUT_SWAP         (3UL)     /*!< AES swap both input and output data     \hideinitializer */
 
-#define DES_MODE_ECB            (0x000UL) /*!< DES select ECB mode                     \hideinitializer */
-#define DES_MODE_CBC            (0x100UL) /*!< DES select CBC mode                     \hideinitializer */
-#define DES_MODE_CFB            (0x200UL) /*!< DES select CFB mode                     \hideinitializer */
-#define DES_MODE_OFB            (0x300UL) /*!< DES select OFB mode                     \hideinitializer */
-#define DES_MODE_CTR            (0x400UL) /*!< DES select CTR mode                     \hideinitializer */
-#define TDES_MODE_ECB           (0x004UL) /*!< TDES select ECB mode                    \hideinitializer */
-#define TDES_MODE_CBC           (0x104UL) /*!< TDES select CBC mode                    \hideinitializer */
-#define TDES_MODE_CFB           (0x204UL) /*!< TDES select CFB mode                    \hideinitializer */
-#define TDES_MODE_OFB           (0x304UL) /*!< TDES select OFB mode                    \hideinitializer */
-#define TDES_MODE_CTR           (0x404UL) /*!< TDES select CTR mode                    \hideinitializer */
-
-#define TDES_NO_SWAP            (0UL)     /*!< TDES do not swap data                       \hideinitializer */
-#define TDES_WHL_SWAP           (1UL)     /*!< TDES swap high-low word                     \hideinitializer */
-#define TDES_OUT_SWAP           (2UL)     /*!< TDES swap output data                       \hideinitializer */
-#define TDES_OUT_WHL_SWAP       (3UL)     /*!< TDES swap output data and high-low word     \hideinitializer */
-#define TDES_IN_SWAP            (4UL)     /*!< TDES swap input data                        \hideinitializer */
-#define TDES_IN_WHL_SWAP        (5UL)     /*!< TDES swap input data and high-low word      \hideinitializer */
-#define TDES_IN_OUT_SWAP        (6UL)     /*!< TDES swap both input and output data        \hideinitializer */
-#define TDES_IN_OUT_WHL_SWAP    (7UL)     /*!< TDES swap input, output and high-low word   \hideinitializer */
-
 #define SHA_MODE_SHA1           (0UL)     /*!< SHA select SHA-1 160-bit                \hideinitializer */
 #define SHA_MODE_SHA224         (5UL)     /*!< SHA select SHA-224 224-bit              \hideinitializer */
 #define SHA_MODE_SHA256         (4UL)     /*!< SHA select SHA-256 256-bit              \hideinitializer */
@@ -162,8 +142,8 @@ typedef enum
     CURVE_KO_224,                       /*!< ECC 224-bits "Koblitz" curve   \hideinitializer */
     CURVE_KO_256,                       /*!< ECC 256-bits "Koblitz" curve   \hideinitializer */
     CURVE_BP_256,                       /*!< ECC Brainpool 256-bits curve   \hideinitializer */
-    CURVE_BP_384,                       /*!< ECC Brainpool 256-bits curve   \hideinitializer */
-    CURVE_BP_512,                       /*!< ECC Brainpool 256-bits curve   \hideinitializer */
+    CURVE_BP_384,                       /*!< ECC Brainpool 384-bits curve   \hideinitializer */
+    CURVE_BP_512,                       /*!< ECC Brainpool 512-bits curve   \hideinitializer */
     CURVE_25519,                        /*!< ECC curve-25519          \hideinitializer */
     CURVE_SM2_256,                      /*!< SM2                      \hideinitializer */
     CURVE_UNDEF = -0x7fffffff,                        /*!< Invalid curve            \hideinitializer */
@@ -199,6 +179,9 @@ typedef struct
     uint32_t au32RsaN[128]; /* The base of modulus operation word. */
     uint32_t au32RsaM[128]; /* The base of exponentiation words. */
     uint32_t au32RsaE[128]; /* The exponent of exponentiation words. */
+    uint32_t au32RsaP[128]; /* The Factor of Modulus Operation. */
+    uint32_t au32RsaQ[128]; /* The Factor of Modulus Operation. */
+    uint32_t au32RsaTmpE[128+4]; /* The Temporary Buffer for SCAP      */
 } RSA_BUF_NORMAL_T;
 
 /* RSA working buffer for CRT ( + CRT bypass) mode */
@@ -216,6 +199,7 @@ typedef struct
     uint32_t au32RsaTmpDq[128]; /* The Temporary Value(Dq) of RSA CRT. */
     uint32_t au32RsaTmpRp[128]; /* The Temporary Value(Rp) of RSA CRT. */
     uint32_t au32RsaTmpRq[128]; /* The Temporary Value(Rq) of RSA CRT. */
+    uint32_t au32RsaTmpE[128+4]; /* The Temporary Buffer for SCAP      */
 } RSA_BUF_CRT_T;
 
 /* RSA working buffer for SCAP mode */
@@ -227,7 +211,7 @@ typedef struct
     uint32_t au32RsaE[128]; /* The exponent of exponentiation words. */
     uint32_t au32RsaP[128]; /* The Factor of Modulus Operation. */
     uint32_t au32RsaQ[128]; /* The Factor of Modulus Operation. */
-    uint32_t au32RsaTmpBlindKey[128]; /* The Temporary Value(blind key) of RSA SCAP. */
+    uint32_t au32RsaTmpE[128+4]; /* The Temporary Buffer for SCAP      */
 } RSA_BUF_SCAP_T;
 
 /* RSA working buffer for CRT ( + CRT bypass ) + SCAP mode */
@@ -245,7 +229,7 @@ typedef struct
     uint32_t au32RsaTmpDq[128]; /* The Temporary Value(Dq) of RSA CRT. */
     uint32_t au32RsaTmpRp[128]; /* The Temporary Value(Rp) of RSA CRT. */
     uint32_t au32RsaTmpRq[128]; /* The Temporary Value(Rq) of RSA CRT. */
-    uint32_t au32RsaTmpBlindKey[128]; /* The Temporary Value(blind key) of RSA SCAP. */
+    uint32_t au32RsaTmpE[128+4]; /* The Temporary Buffer for SCAP      */
 } RSA_BUF_CRT_SCAP_T;
 
 /* RSA working buffer for using key store */
@@ -254,6 +238,7 @@ typedef struct
     uint32_t au32RsaOutput[128]; /* The RSA answer. */
     uint32_t au32RsaN[128]; /* The base of modulus operation word. */
     uint32_t au32RsaM[128]; /* The base of exponentiation words. */
+    uint32_t au32RsaTmpE[128+4]; /* The Temporary Buffer for SCAP      */
 } RSA_BUF_KS_T;
 
 /**@}*/ /* end of group CRYPTO_EXPORTED_CONSTANTS */
@@ -273,7 +258,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define PRNG_ENABLE_INT(crpt)       ((crpt)->INTEN |= CRPT_INTEN_PRNGIEN_Msk)
+#define PRNG_ENABLE_INT(crpt)       ((crpt)->INTEN |= CRYPTO_INTEN_PRNGIEN_Msk)
 
 /**
   * @brief This macro disables PRNG interrupt.
@@ -281,7 +266,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define PRNG_DISABLE_INT(crpt)      ((crpt)->INTEN &= ~CRPT_INTEN_PRNGIEN_Msk)
+#define PRNG_DISABLE_INT(crpt)      ((crpt)->INTEN &= ~CRYPTO_INTEN_PRNGIEN_Msk)
 
 /**
   * @brief This macro gets PRNG interrupt flag.
@@ -289,7 +274,7 @@ typedef struct
   * @return PRNG interrupt flag.
   * \hideinitializer
   */
-#define PRNG_GET_INT_FLAG(crpt)     ((crpt)->INTSTS & CRPT_INTSTS_PRNGIF_Msk)
+#define PRNG_GET_INT_FLAG(crpt)     ((crpt)->INTSTS & CRYPTO_INTSTS_PRNGIF_Msk)
 
 /**
   * @brief This macro clears PRNG interrupt flag.
@@ -297,7 +282,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define PRNG_CLR_INT_FLAG(crpt)     ((crpt)->INTSTS = CRPT_INTSTS_PRNGIF_Msk)
+#define PRNG_CLR_INT_FLAG(crpt)     ((crpt)->INTSTS = CRYPTO_INTSTS_PRNGIF_Msk)
 
 /**
   * @brief This macro enables AES interrupt.
@@ -305,7 +290,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define AES_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRPT_INTEN_AESIEN_Msk|CRPT_INTEN_AESEIEN_Msk))
+#define AES_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRYPTO_INTEN_AESIEN_Msk|CRYPTO_INTEN_AESEIEN_Msk))
 
 /**
   * @brief This macro disables AES interrupt.
@@ -313,7 +298,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define AES_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRPT_INTEN_AESIEN_Msk|CRPT_INTEN_AESEIEN_Msk))
+#define AES_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRYPTO_INTEN_AESIEN_Msk|CRYPTO_INTEN_AESEIEN_Msk))
 
 /**
   * @brief This macro gets AES interrupt flag.
@@ -321,7 +306,7 @@ typedef struct
   * @return AES interrupt flag.
   * \hideinitializer
   */
-#define AES_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRPT_INTSTS_AESIF_Msk|CRPT_INTSTS_AESEIF_Msk))
+#define AES_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRYPTO_INTSTS_AESIF_Msk|CRYPTO_INTSTS_AESEIF_Msk))
 
 /**
   * @brief This macro clears AES interrupt flag.
@@ -329,7 +314,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define AES_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRPT_INTSTS_AESIF_Msk|CRPT_INTSTS_AESEIF_Msk))
+#define AES_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRYPTO_INTSTS_AESIF_Msk|CRYPTO_INTSTS_AESEIF_Msk))
 
 /**
   * @brief This macro enables AES key protection.
@@ -337,7 +322,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define AES_ENABLE_KEY_PROTECT(crpt)  ((crpt)->AES_CTL |= CRPT_AES_CTL_KEYPRT_Msk)
+#define AES_ENABLE_KEY_PROTECT(crpt)  ((crpt)->AES_CTL |= CRYPTO_AES_CTL_KEYPRT_Msk)
 
 /**
   * @brief This macro disables AES key protection.
@@ -345,65 +330,15 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define AES_DISABLE_KEY_PROTECT(crpt) ((crpt)->AES_CTL = ((crpt)->AES_CTL & ~CRPT_AES_CTL_KEYPRT_Msk) | (0x16UL<<CRPT_AES_CTL_KEYUNPRT_Pos)); \
-                                      ((crpt)->AES_CTL &= ~CRPT_AES_CTL_KEYPRT_Msk)
-
-/**
-  * @brief This macro enables TDES interrupt.
-  * @param crpt     Specified crypto module
-  * @return None
-  * \hideinitializer
-  */
-#define TDES_ENABLE_INT(crpt)       ((crpt)->INTEN |= (CRPT_INTEN_TDESIEN_Msk|CRPT_INTEN_TDESEIEN_Msk))
-
-/**
-  * @brief This macro disables TDES interrupt.
-  * @param crpt     Specified crypto module
-  * @return None
-  * \hideinitializer
-  */
-#define TDES_DISABLE_INT(crpt)      ((crpt)->INTEN &= ~(CRPT_INTEN_TDESIEN_Msk|CRPT_INTEN_TDESEIEN_Msk))
-
-/**
-  * @brief This macro gets TDES interrupt flag.
-  * @param crpt     Specified crypto module
-  * @return TDES interrupt flag.
-  * \hideinitializer
-  */
-#define TDES_GET_INT_FLAG(crpt)     ((crpt)->INTSTS & (CRPT_INTSTS_TDESIF_Msk|CRPT_INTSTS_TDESEIF_Msk))
-
-/**
-  * @brief This macro clears TDES interrupt flag.
-  * @param crpt     Specified crypto module
-  * @return None
-  * \hideinitializer
-  */
-#define TDES_CLR_INT_FLAG(crpt)     ((crpt)->INTSTS = (CRPT_INTSTS_TDESIF_Msk|CRPT_INTSTS_TDESEIF_Msk))
-
-/**
-  * @brief This macro enables TDES key protection.
-  * @param crpt     Specified crypto module
-  * @return None
-  * \hideinitializer
-  */
-#define TDES_ENABLE_KEY_PROTECT(crpt)  ((crpt)->TDES_CTL |= CRPT_TDES_CTL_KEYPRT_Msk)
-
-/**
-  * @brief This macro disables TDES key protection.
-  * @param crpt     Specified crypto module
-  * @return None
-  * \hideinitializer
-  */
-#define TDES_DISABLE_KEY_PROTECT(crpt) ((crpt)->TDES_CTL = ((crpt)->TDES_CTL & ~CRPT_TDES_CTL_KEYPRT_Msk) | (0x16UL<<CRPT_TDES_CTL_KEYUNPRT_Pos)); \
-                                       ((crpt)->TDES_CTL &= ~CRPT_TDES_CTL_KEYPRT_Msk)
-
+#define AES_DISABLE_KEY_PROTECT(crpt) ((crpt)->AES_CTL = ((crpt)->AES_CTL & ~CRYPTO_AES_CTL_KEYPRT_Msk) | (0x16UL<<CRYPTO_AES_CTL_KEYUNPRT_Pos)); \
+                                      ((crpt)->AES_CTL &= ~CRYPTO_AES_CTL_KEYPRT_Msk)
 /**
   * @brief This macro enables SHA interrupt.
   * @param crpt     Specified crypto module
   * @return None
   * \hideinitializer
   */
-#define SHA_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRPT_INTEN_HMACIEN_Msk|CRPT_INTEN_HMACEIEN_Msk))
+#define SHA_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRYPTO_INTEN_HMACIEN_Msk|CRYPTO_INTEN_HMACEIEN_Msk))
 
 /**
   * @brief This macro disables SHA interrupt.
@@ -411,7 +346,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define SHA_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRPT_INTEN_HMACIEN_Msk|CRPT_INTEN_HMACEIEN_Msk))
+#define SHA_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRYPTO_INTEN_HMACIEN_Msk|CRYPTO_INTEN_HMACEIEN_Msk))
 
 /**
   * @brief This macro gets SHA interrupt flag.
@@ -419,7 +354,7 @@ typedef struct
   * @return SHA interrupt flag.
   * \hideinitializer
   */
-#define SHA_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRPT_INTSTS_HMACIF_Msk|CRPT_INTSTS_HMACEIF_Msk))
+#define SHA_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRYPTO_INTSTS_HMACIF_Msk|CRYPTO_INTSTS_HMACEIF_Msk))
 
 /**
   * @brief This macro clears SHA interrupt flag.
@@ -427,7 +362,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define SHA_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRPT_INTSTS_HMACIF_Msk|CRPT_INTSTS_HMACEIF_Msk))
+#define SHA_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRYPTO_INTSTS_HMACIF_Msk|CRYPTO_INTSTS_HMACEIF_Msk))
 
 /**
   * @brief This macro enables ECC interrupt.
@@ -435,7 +370,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define ECC_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRPT_INTEN_ECCIEN_Msk|CRPT_INTEN_ECCEIEN_Msk))
+#define ECC_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRYPTO_INTEN_ECCIEN_Msk|CRYPTO_INTEN_ECCEIEN_Msk))
 
 /**
   * @brief This macro disables ECC interrupt.
@@ -443,7 +378,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define ECC_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRPT_INTEN_ECCIEN_Msk|CRPT_INTEN_ECCEIEN_Msk))
+#define ECC_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRYPTO_INTEN_ECCIEN_Msk|CRYPTO_INTEN_ECCEIEN_Msk))
 
 /**
   * @brief This macro gets ECC interrupt flag.
@@ -451,7 +386,7 @@ typedef struct
   * @return ECC interrupt flag.
   * \hideinitializer
   */
-#define ECC_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRPT_INTSTS_ECCIF_Msk|CRPT_INTSTS_ECCEIF_Msk))
+#define ECC_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRYPTO_INTSTS_ECCIF_Msk|CRYPTO_INTSTS_ECCEIF_Msk))
 
 /**
   * @brief This macro clears ECC interrupt flag.
@@ -459,7 +394,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define ECC_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRPT_INTSTS_ECCIF_Msk|CRPT_INTSTS_ECCEIF_Msk))
+#define ECC_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRYPTO_INTSTS_ECCIF_Msk|CRYPTO_INTSTS_ECCEIF_Msk))
 
 /**
   * @brief This macro enables RSA interrupt.
@@ -467,7 +402,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define RSA_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRPT_INTEN_RSAIEN_Msk|CRPT_INTEN_RSAEIEN_Msk))
+#define RSA_ENABLE_INT(crpt)        ((crpt)->INTEN |= (CRYPTO_INTEN_RSAIEN_Msk|CRYPTO_INTEN_RSAEIEN_Msk))
 
 /**
   * @brief This macro disables RSA interrupt.
@@ -475,7 +410,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define RSA_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRPT_INTEN_RSAIEN_Msk|CRPT_INTEN_RSAEIEN_Msk))
+#define RSA_DISABLE_INT(crpt)       ((crpt)->INTEN &= ~(CRYPTO_INTEN_RSAIEN_Msk|CRYPTO_INTEN_RSAEIEN_Msk))
 
 /**
   * @brief This macro gets RSA interrupt flag.
@@ -483,7 +418,7 @@ typedef struct
   * @return ECC interrupt flag.
   * \hideinitializer
   */
-#define RSA_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRPT_INTSTS_RSAIF_Msk|CRPT_INTSTS_RSAEIF_Msk))
+#define RSA_GET_INT_FLAG(crpt)      ((crpt)->INTSTS & (CRYPTO_INTSTS_RSAIF_Msk|CRYPTO_INTSTS_RSAEIF_Msk))
 
 /**
   * @brief This macro clears RSA interrupt flag.
@@ -491,7 +426,7 @@ typedef struct
   * @return None
   * \hideinitializer
   */
-#define RSA_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRPT_INTSTS_RSAIF_Msk|CRPT_INTSTS_RSAEIF_Msk))
+#define RSA_CLR_INT_FLAG(crpt)      ((crpt)->INTSTS = (CRYPTO_INTSTS_RSAIF_Msk|CRYPTO_INTSTS_RSAEIF_Msk))
 
 
 /**@}*/ /* end of group CRYPTO_EXPORTED_MACROS */
@@ -506,44 +441,48 @@ typedef struct
 /*  Functions                                                                                      */
 /*---------------------------------------------------------------------------------------------------------*/
 
-void PRNG_Open(CRPT_T *crpt, uint32_t u32KeySize, uint32_t u32SeedReload, uint32_t u32Seed);
-void PRNG_Start(CRPT_T *crpt);
-void PRNG_Read(CRPT_T *crpt, uint32_t u32RandKey[]);
-void AES_Open(CRPT_T *crpt, uint32_t u32Channel, uint32_t u32EncDec, uint32_t u32OpMode, uint32_t u32KeySize, uint32_t u32SwapType);
-void AES_Start(CRPT_T *crpt, int32_t u32Channel, uint32_t u32DMAMode);
-void AES_SetKey(CRPT_T *crpt, uint32_t u32Channel, uint32_t au32Keys[], uint32_t u32KeySize);
-void AES_SetKey_KS(CRPT_T *crpt, KS_MEM_Type mem, int32_t i32KeyIdx);
-void AES_SetInitVect(CRPT_T *crpt, uint32_t u32Channel, uint32_t au32IV[]);
-void AES_SetDMATransfer(CRPT_T *crpt, uint32_t u32Channel, uint32_t u32SrcAddr, uint32_t u32DstAddr, uint32_t u32TransCnt);
-void SHA_Open(CRPT_T *crpt, uint32_t u32OpMode, uint32_t u32SwapType, uint32_t hmac_key_len);
-void SHA_Start(CRPT_T *crpt, uint32_t u32DMAMode);
-void SHA_SetDMATransfer(CRPT_T *crpt, uint32_t u32SrcAddr, uint32_t u32TransCnt);
-void SHA_Read(CRPT_T *crpt, uint32_t u32Digest[]);
-void ECC_DriverISR(CRPT_T *crpt);
-int  ECC_IsPrivateKeyValid(CRPT_T *crpt, E_ECC_CURVE ecc_curve,  char private_k[]);
-int32_t  ECC_GenerateSecretZ(CRPT_T *crpt, E_ECC_CURVE ecc_curve, char *private_k, char public_k1[], char public_k2[], char secret_z[]);
-int32_t  ECC_GeneratePublicKey(CRPT_T *crpt, E_ECC_CURVE ecc_curve, char *private_k, char public_k1[], char public_k2[]);
-int32_t  ECC_GenerateSignature(CRPT_T *crpt, E_ECC_CURVE ecc_curve, char *message, char *d, char *k, char *R, char *S);
-int32_t  ECC_VerifySignature(CRPT_T *crpt, E_ECC_CURVE ecc_curve, char *message, char *public_k1, char *public_k2, char *R, char *S);
+void PRNG_Open(CRYPTO_T *crpt, uint32_t u32KeySize, uint32_t u32SeedReload, uint32_t u32Seed);
+int32_t PRNG_Start(CRYPTO_T *crpt);
+void PRNG_Read(CRYPTO_T *crpt, uint32_t u32RandKey[]);
+void AES_Open(CRYPTO_T *crpt, uint32_t u32Channel, uint32_t u32EncDec, uint32_t u32OpMode, uint32_t u32KeySize, uint32_t u32SwapType);
+void AES_Start(CRYPTO_T *crpt, int32_t u32Channel, uint32_t u32DMAMode);
+void AES_SetKey(CRYPTO_T *crpt, uint32_t u32Channel, uint32_t au32Keys[], uint32_t u32KeySize);
+void AES_SetKey_KS(CRYPTO_T *crpt, KS_MEM_Type mem, int32_t i32KeyIdx);
+void AES_SetInitVect(CRYPTO_T *crpt, uint32_t u32Channel, uint32_t au32IV[]);
+void AES_SetDMATransfer(CRYPTO_T *crpt, uint32_t u32Channel, uint32_t u32SrcAddr, uint32_t u32DstAddr, uint32_t u32TransCnt);
+void SHA_Open(CRYPTO_T *crpt, uint32_t u32OpMode, uint32_t u32SwapType, uint32_t hmac_key_len);
+void SHA_Start(CRYPTO_T *crpt, uint32_t u32DMAMode);
+void SHA_SetDMATransfer(CRYPTO_T *crpt, uint32_t u32SrcAddr, uint32_t u32TransCnt);
+void SHA_Read(CRYPTO_T *crpt, uint32_t u32Digest[]);
+void ECC_DriverISR(CRYPTO_T *crpt);
+int  ECC_IsPrivateKeyValid(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, const char private_k[]);
+int32_t  ECC_GenerateSecretZ(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, char *private_k, char public_k1[], char public_k2[], char secret_z[]);
+int32_t  ECC_GeneratePublicKey(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, char *private_k, char public_k1[], char public_k2[]);
+int32_t  ECC_GenerateSignature(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, char *message, char *d, char *k, char *R, char *S);
+int32_t  ECC_VerifySignature(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, char *message, char *public_k1, char *public_k2, char *R, char *S);
 
 
-int32_t RSA_Open(CRPT_T *crpt, uint32_t u32OpMode, uint32_t u32KeySize, void *psRSA_Buf, uint32_t u32BufSize, uint32_t u32UseKS);
-int32_t RSA_SetKey(CRPT_T *crpt, char *Key);
-int32_t RSA_SetDMATransfer(CRPT_T *crpt, char *Src, char *n, char *P, char *Q);
-void RSA_Start(CRPT_T *crpt);
-int32_t RSA_Read(CRPT_T *crpt, char * Output);
-int32_t RSA_SetKey_KS(CRPT_T *crpt, uint32_t u32KeyNum, uint32_t u32KSMemType, uint32_t u32BlindKeyNum);
-int32_t RSA_SetDMATransfer_KS(CRPT_T *crpt, char *Src, char *n, uint32_t u32PNum,
+int32_t RSA_Open(CRYPTO_T *crpt, uint32_t u32OpMode, uint32_t u32KeySize, void *psRSA_Buf, uint32_t u32BufSize, uint32_t u32UseKS);
+int32_t RSA_SetKey(CRYPTO_T *crpt, char *Key);
+int32_t RSA_SetDMATransfer(CRYPTO_T *crpt, char *Src, char *n, char *P, char *Q);
+void RSA_Start(CRYPTO_T *crpt);
+int32_t RSA_Read(const CRYPTO_T *crpt, char * Output);
+int32_t RSA_SetKey_KS(CRYPTO_T *crpt, uint32_t u32KeyNum, uint32_t u32KSMemType, uint32_t u32BlindKeyNum);
+int32_t RSA_SetDMATransfer_KS(CRYPTO_T *crpt, char *Src, char *n, uint32_t u32PNum,
                               uint32_t u32QNum, uint32_t u32CpNum, uint32_t u32CqNum, uint32_t u32DpNum,
                               uint32_t u32DqNum, uint32_t u32RpNum, uint32_t u32RqNum);
-int32_t  ECC_GeneratePublicKey_KS(CRPT_T *crpt, E_ECC_CURVE ecc_curve, KS_MEM_Type mem, int32_t i32KeyIdx, char public_k1[], char public_k2[], uint32_t u32ExtraOp);
-int32_t  ECC_GenerateSignature_KS(CRPT_T *crpt, E_ECC_CURVE ecc_curve, char *message, KS_MEM_Type mem_d, int32_t i32KeyIdx_d, KS_MEM_Type mem_k, int32_t i32KeyIdx_k, char *R, char *S);
-int32_t  ECC_VerifySignature_KS(CRPT_T *crpt, E_ECC_CURVE ecc_curve, char *message, KS_MEM_Type mem_pk1, int32_t i32KeyIdx_pk1, KS_MEM_Type mem_pk2, int32_t i32KeyIdx_pk2, char *R, char *S);
-int32_t  ECC_GenerateSecretZ_KS(CRPT_T *crpt, E_ECC_CURVE ecc_curve, KS_MEM_Type mem, int32_t i32KeyIdx, char public_k1[], char public_k2[]);
+int32_t  ECC_GeneratePublicKey_KS(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, KS_MEM_Type mem, int32_t i32KeyIdx, char public_k1[], char public_k2[], uint32_t u32ExtraOp);
+int32_t  ECC_GenerateSignature_KS(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, char *message, KS_MEM_Type mem_d, int32_t i32KeyIdx_d, KS_MEM_Type mem_k, int32_t i32KeyIdx_k, char *R, char *S);
+int32_t  ECC_VerifySignature_KS(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, char *message, KS_MEM_Type mem_pk1, int32_t i32KeyIdx_pk1, KS_MEM_Type mem_pk2, int32_t i32KeyIdx_pk2, char *R, char *S);
+int32_t  ECC_GenerateSecretZ_KS(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, KS_MEM_Type mem, int32_t i32KeyIdx, char public_k1[], char public_k2[]);
 
-void CRPT_Reg2Hex(int32_t count, uint32_t volatile reg[], char output[]);
-void CRPT_Hex2Reg(char input[], uint32_t volatile reg[]);
-int32_t ECC_GetCurve(CRPT_T *crpt, E_ECC_CURVE ecc_curve, ECC_CURVE *curve);
+void CRYPTO_Reg2Hex(int32_t count, uint32_t volatile reg[], char output[]);
+void CRYPTO_Hex2Reg(char input[], uint32_t volatile reg[]);
+int32_t ECC_GetCurve(CRYPTO_T *crpt, E_ECC_CURVE ecc_curve, ECC_CURVE *curve);
+
+int32_t SM2_Sign(CRYPTO_T* crpt, E_ECC_CURVE ecc_curve, char* e, char* d, char* k, char* R, char* S);
+int32_t SM2_Verify(CRYPTO_T* crpt, E_ECC_CURVE ecc_curve, char* e, char* public_k1, char* public_k2, char* R, char* S);
+int32_t SM3(const uint32_t* pu32Addr, uint32_t u32Size, uint32_t digest[]);
 
 /**@}*/ /* end of group CRYPTO_EXPORTED_FUNCTIONS */
 

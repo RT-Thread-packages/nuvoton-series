@@ -580,6 +580,36 @@ __STATIC_INLINE uint32_t FMC_ReadUCID(uint32_t u32Index)
 
 
 /**
+  * @brief      Read Built-in Band-Gap conversion value
+  * @param[in]  None
+  * @return     Built-in Band-Gap conversion value
+  * @details    This function is used to read Band-Gap conversion value.
+  */
+__STATIC_INLINE uint32_t FMC_ReadBandGap(void)
+{
+    int32_t i32TimeOutCnt = FMC_TIMEOUT_READ;
+
+    g_FMC_i32ErrCode = 0;
+
+    FMC_ISP->ISPCMD = FMC_ISPCMD_READ_UID;      /* Set ISP Command Code */
+    FMC_ISP->ISPADDR = 0x70u;                   /* Must keep 0x70 when read Band-Gap */
+    FMC_ISP->ISPTRG = FMC_ISPTRG_ISPGO_Msk;     /* Trigger to start ISP procedure */
+#if ISBEN
+    __ISB();
+#endif                                              /* To make sure ISP/CPU be Synchronized */
+    while (FMC_ISP->ISPTRG & FMC_ISPTRG_ISPGO_Msk)  /* Waiting for ISP Done */
+    {
+        if (i32TimeOutCnt-- <= 0)
+        {
+            g_FMC_i32ErrCode = -1;
+            return 0u;
+        }
+    }
+
+    return FMC_ISP->ISPDAT & 0xFFFu;
+}
+
+/**
  * @brief       Set vector mapping address
  *
  * @param[in]   u32PageAddr  The page address to remap to address 0x0. The address must be page alignment.

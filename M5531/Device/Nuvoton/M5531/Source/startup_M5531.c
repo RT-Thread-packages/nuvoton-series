@@ -153,10 +153,10 @@ void SPI2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void SPI3_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void SPIM0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void SRAMPERR_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER1_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER3_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR1_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR3_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void TRNG_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void TTMR0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void TTMR1_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
@@ -295,11 +295,11 @@ const VECTOR_TABLE_Type DTCM_VECTOR_TABLE[] NVT_DTCM_VTOR =
     SCU_IRQHandler,                           /*!<  44 SCU Interrupt Handler                            */
     0,                                        /*!<     Reserved                                         */
     KS_IRQHandler,                            /*!<  46 Key Store Interrupt Handler                      */
-    TIMER0_IRQHandler,                        /*!<  47 Timer0 Interrupt Handler                         */
-    TIMER1_IRQHandler,                        /*!<  48 Timer1 Interrupt Handler                         */
-    TIMER2_IRQHandler,                        /*!<  49 Timer2 Interrupt Handler                         */
+    TMR0_IRQHandler,                          /*!<  47 Timer0 Interrupt Handler                         */
+    TMR1_IRQHandler,                          /*!<  48 Timer1 Interrupt Handler                         */
+    TMR2_IRQHandler,                          /*!<  49 Timer2 Interrupt Handler                         */
 
-    TIMER3_IRQHandler,                        /*!<  50 Timer3 Interrupt Handler                         */
+    TMR3_IRQHandler,                          /*!<  50 Timer3 Interrupt Handler                         */
     LPTMR0_IRQHandler,                        /*!<  51 Low Power Timer 0 Interrupt Handler              */
     LPTMR1_IRQHandler,                        /*!<  52 Low Power Timer 1 Interrupt Handler              */
     0,                                        /*!<     Reserved                                         */

@@ -89,7 +89,7 @@
         #error "MPU region 0 has invalid base address or size config !"
     #endif
 
-    #if ((1 << MPU_MEM_ATTR0) & (MPU_INIT_MEM_ATTRS) == 0)
+    #if (((1U << MPU_MEM_ATTR0) & (MPU_INIT_MEM_ATTRS)) == 0U)
         #error "MPU region 0 has invalid memory attribute !"
     #endif
 #endif
@@ -138,7 +138,7 @@
         #error "MPU region 1 has invalid base address or size config !"
     #endif
 
-    #if ((1 << MPU_MEM_ATTR1) & (MPU_INIT_MEM_ATTRS) == 0)
+    #if (((1U << MPU_MEM_ATTR1) & (MPU_INIT_MEM_ATTRS)) == 0U)
         #error "MPU region 1 has invalid memory attribute !"
     #endif
 #endif
@@ -184,7 +184,7 @@
         #error "MPU region 2 has invalid base address or size config !"
     #endif
 
-    #if ((1 << MPU_MEM_ATTR2) & (MPU_INIT_MEM_ATTRS) == 0)
+    #if (((1U << MPU_MEM_ATTR2) & (MPU_INIT_MEM_ATTRS)) == 0U)
         #error "MPU region 2 has invalid memory attribute !"
     #endif
 #endif
@@ -232,7 +232,7 @@
         #error "MPU region 3 has invalid base address or size config !"
     #endif
 
-    #if ((1 << MPU_MEM_ATTR3) & (MPU_INIT_MEM_ATTRS) == 0)
+    #if (((1U << MPU_MEM_ATTR3) & (MPU_INIT_MEM_ATTRS)) == 0U)
         #error "MPU region 3 has invalid memory attribute !"
     #endif
 #endif
@@ -280,7 +280,7 @@
         #error "MPU region 4 has invalid base address or size config !"
     #endif
 
-    #if ((1 << MPU_MEM_ATTR4) & (MPU_INIT_MEM_ATTRS) == 0)
+    #if (((1U << MPU_MEM_ATTR4) & (MPU_INIT_MEM_ATTRS)) == 0U)
         #error "MPU region 4 has invalid memory attribute !"
     #endif
 #endif
@@ -328,7 +328,7 @@
         #error "MPU region 5 has invalid base address or size config !"
     #endif
 
-    #if ((1 << MPU_MEM_ATTR5) & (MPU_INIT_MEM_ATTRS) == 0)
+    #if (((1U << MPU_MEM_ATTR5) & (MPU_INIT_MEM_ATTRS)) == 0U)
         #error "MPU region 5 has invalid memory attribute !"
     #endif
 #endif
@@ -376,7 +376,7 @@
         #error "MPU region 6 has invalid base address or size config !"
     #endif
 
-    #if ((1 << MPU_MEM_ATTR6) & (MPU_INIT_MEM_ATTRS) == 0)
+    #if (((1U << MPU_MEM_ATTR6) & (MPU_INIT_MEM_ATTRS)) == 0U)
         #error "MPU region 6 has invalid memory attribute !"
     #endif
 #endif
@@ -412,7 +412,7 @@ typedef enum
 #define MPU_INIT_SIZE(i)            (MPU_INIT_SIZE##i)
 #define MPU_INIT_LIMIT(i)           (MPU_INIT_LIMIT##i)
 #define MPU_MEM_ATTR(i)             (MPU_MEM_ATTR##i)
-#define MPU_MEM_ACC_ATTR(i, index)  (((MPU_MEM_ACC_ATTR##i) >> index) & 0x1)
-#define MPU_INIT_RBAR(i, u32Base)   (ARM_MPU_RBAR(u32Base, ARM_MPU_SH_NON, MPU_MEM_ACC_ATTR(i, eMPU_RBAR_RO), MPU_MEM_ACC_ATTR(i, eMPU_RBAR_NP), MPU_MEM_ACC_ATTR(i, eMPU_RBAR_XN)))
+#define MPU_MEM_ACC_ATTR(i, index)  (((MPU_MEM_ACC_ATTR##i) >> (index)) & 0x1U)
+#define MPU_INIT_RBAR(i, u32Base)   (ARM_MPU_RBAR((u32Base), ARM_MPU_SH_NON, MPU_MEM_ACC_ATTR(i, eMPU_RBAR_RO), MPU_MEM_ACC_ATTR(i, eMPU_RBAR_NP), MPU_MEM_ACC_ATTR(i, eMPU_RBAR_XN)))
 
 #endif  // __MPU_CONFIG_M55_H__

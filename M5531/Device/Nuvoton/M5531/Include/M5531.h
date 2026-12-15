@@ -321,7 +321,7 @@ typedef enum IRQn
 #include "nu_partition_M55_template.h"        /* Default setup for Secure/Non-Secure Zones */
 #endif
 
-#if __has_include("mpu_config_M51.h")
+#if __has_include("mpu_config_M55.h")
 #include "mpu_config_M55.h"                   /* User defined setup for MPU regions */
 #else
 #include "nu_mpu_config_M55_template.h"       /* Default setup for MPU regions */

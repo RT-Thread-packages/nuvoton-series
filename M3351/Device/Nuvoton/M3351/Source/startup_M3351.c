@@ -80,10 +80,10 @@ void PWM1P0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 
 void PWM1P1_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void PWM1P2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER1_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void TIMER3_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR1_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void TMR3_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void UART0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void UART1_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 void I2C0_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
@@ -223,10 +223,10 @@ const VECTOR_TABLE_Type __VECTOR_TABLE[] __VECTOR_TABLE_ATTRIBUTE =
 
     PWM1P1_IRQHandler,                        /*!<   30 PWM1 Pair 1 Interrupt Handler                    */
     PWM1P2_IRQHandler,                        /*!<   31 PWM1 Pair 2 Interrupt Handler                    */
-    TIMER0_IRQHandler,                        /*!<   32 Timer0 Interrupt Handler                         */
-    TIMER1_IRQHandler,                        /*!<   33 Timer1 Interrupt Handler                         */
-    TIMER2_IRQHandler,                        /*!<   34 Timer2 Interrupt Handler                         */
-    TIMER3_IRQHandler,                        /*!<   35 Timer3 Interrupt Handler                         */
+    TMR0_IRQHandler,                          /*!<   32 Timer0 Interrupt Handler                         */
+    TMR1_IRQHandler,                          /*!<   33 Timer1 Interrupt Handler                         */
+    TMR2_IRQHandler,                          /*!<   34 Timer2 Interrupt Handler                         */
+    TMR3_IRQHandler,                          /*!<   35 Timer3 Interrupt Handler                         */
     UART0_IRQHandler,                         /*!<   36 UART0 Interrupt Handler                          */
     UART1_IRQHandler,                         /*!<   37 UART1 Interrupt Handler                          */
     I2C0_IRQHandler,                          /*!<   38 I2C0 Interrupt Handler                           */

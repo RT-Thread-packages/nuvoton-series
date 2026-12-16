@@ -134,10 +134,14 @@ typedef enum IRQn
     /*!< Reserved                                                                           */
     KS_IRQn                       =  46,      /*!< Key Store Interrupt                      */
     TIMER0_IRQn                   =  47,      /*!< Timer0 Interrupt                         */
+    TMR0_IRQn                     =  47,      /*!< Timer0 Interrupt alias                   */
     TIMER1_IRQn                   =  48,      /*!< Timer1 Interrupt                         */
+    TMR1_IRQn                     =  48,      /*!< Timer1 Interrupt alias                   */
     TIMER2_IRQn                   =  49,      /*!< Timer2 Interrupt                         */
+    TMR2_IRQn                     =  49,      /*!< Timer2 Interrupt alias                   */
 
     TIMER3_IRQn                   =  50,      /*!< Timer3 Interrupt                         */
+    TMR3_IRQn                     =  50,      /*!< Timer3 Interrupt alias                   */
     LPTMR0_IRQn                   =  51,      /*!< Low Power Timer 0 Interrupt              */
     LPTMR1_IRQn                   =  52,      /*!< Low Power Timer 1 Interrupt              */
     /*!< Reserved                                                                           */
@@ -317,7 +321,7 @@ typedef enum IRQn
 #include "nu_partition_M55_template.h"        /* Default setup for Secure/Non-Secure Zones */
 #endif
 
-#if __has_include("mpu_config_M51.h")
+#if __has_include("mpu_config_M55.h")
 #include "mpu_config_M55.h"                   /* User defined setup for MPU regions */
 #else
 #include "nu_mpu_config_M55_template.h"       /* Default setup for MPU regions */

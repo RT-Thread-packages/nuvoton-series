@@ -122,9 +122,13 @@ typedef enum IRQn
     PWM1P1_IRQn                   =  30,      /*!< PWM1 Pair 1 Interrupt                    */
     PWM1P2_IRQn                   =  31,      /*!< PWM1 Pair 2 Interrupt                    */
     TIMER0_IRQn                   =  32,      /*!< Timer0 Interrupt                         */
+    TMR0_IRQn                     =  32,      /*!< Timer0 Interrupt alias                   */
     TIMER1_IRQn                   =  33,      /*!< Timer1 Interrupt                         */
+    TMR1_IRQn                     =  33,      /*!< Timer1 Interrupt alias                   */
     TIMER2_IRQn                   =  34,      /*!< Timer2 Interrupt                         */
+    TMR2_IRQn                     =  34,      /*!< Timer2 Interrupt alias                   */
     TIMER3_IRQn                   =  35,      /*!< Timer3 Interrupt                         */
+    TMR3_IRQn                     =  35,      /*!< Timer3 Interrupt alias                   */
     UART0_IRQn                    =  36,      /*!< UART0 Interrupt                          */
     UART1_IRQn                    =  37,      /*!< UART1 Interrupt                          */
     I2C0_IRQn                     =  38,      /*!< I2C0 Interrupt                           */
